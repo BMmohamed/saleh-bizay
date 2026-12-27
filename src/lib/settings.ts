@@ -13,7 +13,13 @@ export type Settings = {
   tiktok: string;
   x: string;
   faqs: Faq[];
+  /** حذف الدراجة المباعة وصورها نهائيًا بعد SOLD_DELETE_DAYS */
+  deleteSold: boolean;
 };
+
+/** مدة بقاء الدراجة المباعة: قبل حذفها، أو قبل إخفائها من القوائم إذا كان الحذف موقوفًا */
+export const SOLD_DELETE_DAYS = 7;
+export const SOLD_HIDE_DAYS = 14;
 
 export const socials = { instagram: "إنستقرام", snapchat: "سناب شات", tiktok: "تيك توك", x: "إكس" } as const;
 
@@ -65,6 +71,8 @@ export function parseSettings(raw: unknown): Parsed<Settings> {
     tiktok: link("tiktok"),
     x: link("x"),
     faqs,
+    // القيمة الناقصة تعني إيقاف الحذف، لأن الحذف لا رجعة فيه
+    deleteSold: input.deleteSold === true,
   };
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }

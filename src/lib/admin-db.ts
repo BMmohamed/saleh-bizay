@@ -1,7 +1,7 @@
 import type { ISql } from "postgres";
 import type { Availability, BikeInput } from "./bike-input.ts";
 import { client } from "./db.ts";
-import type { Settings } from "./settings.ts";
+import { SOLD_DELETE_DAYS, type Settings } from "./settings.ts";
 
 export type AdminBike = BikeInput & { id: number; soldAt: Date | null };
 
@@ -64,6 +64,16 @@ export async function deleteBike(id: number): Promise<string[]> {
   return row?.images ?? [];
 }
 
+/** يحذف المباعة التي مضى عليها 7 أيام، إذا كان الحذف مفعّلًا. يرجع صورها التي لا تستخدمها دراجة أخرى */
+export async function deleteOldSoldBikes(): Promise<{ count: number; images: string[] }> {
+  const rows = await client()`
+    delete from bikes
+    where availability = 'sold' and sold_at <= now() - ${SOLD_DELETE_DAYS}::int * interval '1 day'
+      and (select delete_sold from shop_settings)
+    returning images`;
+  return { count: rows.length, images: await unusedImages(rows.flatMap((r) => r.images as string[])) };
+}
+
 /** الصورة نفسها قد تكون في دراجة أخرى، فلا يُحذف ملفها */
 export async function unusedImages(images: string[]): Promise<string[]> {
   if (!images.length) return [];
@@ -74,8 +84,8 @@ export async function unusedImages(images: string[]): Promise<string[]> {
 
 export async function saveSettings(s: Settings) {
   const sql = client();
-  const { mapUrl, faqs, ...rest } = s;
-  await sql`update shop_settings set ${sql({ ...rest, map_url: mapUrl, faqs: sql.json(faqs) })}, updated_at = now()`;
+  const { mapUrl, faqs, deleteSold, ...rest } = s;
+  await sql`update shop_settings set ${sql({ ...rest, map_url: mapUrl, delete_sold: deleteSold, faqs: sql.json(faqs) })}, updated_at = now()`;
 }
 
 export async function exportAll() {

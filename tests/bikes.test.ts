@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { closeDb, queryBike, queryBikes, queryFacets, querySimilar } from "../src/lib/db.ts";
+import { client, closeDb, queryBike, queryBikes, queryFacets, querySimilar } from "../src/lib/db.ts";
 import { parseFilters, type RawParams } from "../src/lib/filters.ts";
 import { priceMessage } from "../src/lib/bikes.ts";
 
@@ -58,11 +58,14 @@ test("رسالة واتساب", () => {
   assert.equal(priceMessage({ ...b, price: null }, ""), "السلام عليكم، أستفسر عن سعر رياضية 1000، رقم 101");
 });
 
-test("المباعة تختفي من القوائم بعد 14 يومًا ويبقى رابطها", async () => {
-  const { default: postgres } = await import("postgres");
-  const sql = postgres(process.env.DATABASE_URL!, { prepare: false });
-  await sql`update bikes set sold_at = now() - interval '15 days' where id = 204`;
-  await sql.end();
-  assert.equal((await ids({})).includes(204), false);
+test("المباعة تختفي من القوائم بعد 7 أيام، أو 14 إذا كان الحذف موقوفًا، ويبقى رابطها", async () => {
+  const sql = client();
+  const shown = async (days: number, deleteSold: boolean) => {
+    await sql`update bikes set sold_at = now() - ${days}::int * interval '1 day' where id = 204`;
+    await sql`update shop_settings set delete_sold = ${deleteSold}`;
+    return (await ids({})).includes(204);
+  };
+  assert.deepEqual([await shown(6, true), await shown(8, true), await shown(8, false), await shown(15, false)], [true, false, true, false]);
   assert.equal((await queryBike(204))?.availability, "sold");
+  await sql`update shop_settings set delete_sold = true`;
 });

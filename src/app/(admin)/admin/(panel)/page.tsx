@@ -4,12 +4,23 @@ import { AdminBikes } from "@/components/admin/admin-bikes";
 import { listAdminBikes } from "@/lib/admin-db";
 import { requireAdmin } from "@/lib/auth";
 import { missingFields } from "@/lib/bike-input";
+import { querySettings } from "@/lib/db";
+import { SOLD_DELETE_DAYS, SOLD_HIDE_DAYS } from "@/lib/settings";
 
-const HIDE_AFTER = 14 * 86400_000;
+const DAY = 86400_000;
+
+function soldNote(soldAt: Date | null, now: number, deleteSold: boolean) {
+  if (!soldAt) return undefined;
+  const age = now - soldAt.getTime();
+  if (!deleteSold) return age > SOLD_HIDE_DAYS * DAY ? "مباعة من أسبوعين، اختفت من القوائم" : undefined;
+  if (age >= SOLD_DELETE_DAYS * DAY) return "مباعة من أسبوع، تُحذف خلال يوم";
+  const date = new Date(soldAt.getTime() + SOLD_DELETE_DAYS * DAY).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", timeZone: "Asia/Riyadh" });
+  return `تُحذف تلقائيًا بعد ${date}`;
+}
 
 export default async function Page({ searchParams }: PageProps<"/admin">) {
   await requireAdmin();
-  const [bikes, { saved }] = await Promise.all([listAdminBikes(), searchParams]);
+  const [bikes, { deleteSold }, { saved }] = await Promise.all([listAdminBikes(), querySettings(), searchParams]);
   const now = new Date().getTime();
   const savedBike = bikes.find((b) => String(b.id) === saved);
   return (
@@ -28,7 +39,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
         bikes={bikes.map((b) => ({
           id: b.id, name: b.name, brand: b.brand, model: b.model, image: b.images[0], price: b.price, priceHidden: b.priceHidden,
           availability: b.availability, featured: b.featured, published: b.published, missing: missingFields(b),
-          expired: b.soldAt !== null && now - b.soldAt.getTime() > HIDE_AFTER,
+          soldNote: soldNote(b.soldAt, now, deleteSold),
         }))}
       />
     </>

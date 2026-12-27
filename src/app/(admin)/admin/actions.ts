@@ -92,6 +92,8 @@ export async function saveShop(input: unknown): Promise<SaveResult> {
   if (!parsed.ok) return parsed;
   await db.saveSettings(parsed.data);
   updateTag(SETTINGS_TAG);
+  // مدة ظهور المباعة في القوائم تتبع إعداد الحذف التلقائي
+  updateTag(BIKES_TAG);
   return { ok: true };
 }
 

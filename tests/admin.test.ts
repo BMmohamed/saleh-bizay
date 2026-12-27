@@ -121,3 +121,30 @@ test("الصور: تصغير وحذف موقع التصوير ورفض ما لي
   assert.equal(readdirSync(process.env.LOCAL_UPLOADS_DIR!).length, 0);
   assert.ok(existsSync("public/bikes/hero.webp") && existsSync("package.json"));
 });
+
+test("المباعة تُحذف بصورها بعد 7 أيام، والإيقاف يمنع الحذف", async () => {
+  const photo = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#884400" } }).jpeg().toBuffer();
+  const [own, shared] = [(await saveImage(photo))!, (await saveImage(photo))!];
+  const add = async (days: number | null, images: string[]) => {
+    const parsed = parseBike({ ...valid, availability: days === null ? "available" : "sold", images });
+    assert.ok(parsed.ok);
+    const id = await admin.insertBike(parsed.data);
+    if (days !== null) await client()`update bikes set sold_at = now() - ${days}::int * interval '1 day' where id = ${id}`;
+    return id;
+  };
+  const old = await add(8, [own, shared]);
+  const recent = await add(6, ["/bikes/hero.webp"]);
+  const available = await add(null, [shared]);
+  const kept = async (id: number) => Boolean(await admin.getAdminBike(id));
+
+  await client()`update shop_settings set delete_sold = false`;
+  assert.deepEqual(await admin.deleteOldSoldBikes(), { count: 0, images: [] });
+  assert.equal(await kept(old), true);
+
+  await client()`update shop_settings set delete_sold = true`;
+  assert.deepEqual(await admin.deleteOldSoldBikes(), { count: 1, images: [own] });
+  assert.deepEqual([await kept(old), await kept(recent), await kept(available)], [false, true, true]);
+  assert.equal((await admin.deleteOldSoldBikes()).count, 0);
+  for (const id of [recent, available]) await admin.deleteBike(id);
+  await deleteImages([own, shared]);
+});

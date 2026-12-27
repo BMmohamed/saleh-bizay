@@ -2,5 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "buildCommand": "next build",
-  "regions": ["dub1"]
+  "regions": ["dub1"],
+  "functions": {
+    "src/app/api/daily/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "daily": { "schedule": "0 4 * * *", "timezone": "Asia/Riyadh", "function": "api/daily" }
+  }
 }

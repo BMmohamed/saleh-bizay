@@ -1,7 +1,7 @@
 import postgres from "postgres";
 import type { Filters } from "./filters.ts";
 import type { Bike } from "./bikes.ts";
-import type { Settings } from "./settings.ts";
+import { SOLD_DELETE_DAYS, SOLD_HIDE_DAYS, type Settings } from "./settings.ts";
 
 export type BikeScope = "all" | "new" | "used" | "featured";
 
@@ -32,9 +32,9 @@ const columns = (sql: postgres.Sql) => sql`
   engine_cc as "engineCc", mileage_km as "mileageKm", gears, cooling, brakes, warranty,
   video_url as "videoUrl", price, colors, about, images, extras`;
 
-/** public_bikes فيها المنشورة فقط وبدون أي معلومة مخفية. المباعة تبقى 14 يومًا ثم تختفي من القوائم */
+/** public_bikes فيها المنشورة فقط وبدون أي معلومة مخفية. المباعة تختفي من القوائم بعد 7 أيام (ثم تُحذف)، أو 14 يومًا إذا كان الحذف موقوفًا */
 const visible = (sql: postgres.Sql, scope: BikeScope) => sql`
-  (sold_at is null or sold_at > now() - interval '14 days')
+  (sold_at is null or sold_at > now() - (select case when delete_sold then ${SOLD_DELETE_DAYS}::int else ${SOLD_HIDE_DAYS}::int end from shop_settings) * interval '1 day')
   ${scope === "featured" ? sql`and featured` : scope === "all" ? sql`` : sql`and condition = ${scope}`}`;
 
 export async function queryBikes(scope: BikeScope, f: Filters = { sort: "newest" }): Promise<Bike[]> {
@@ -95,6 +95,6 @@ export async function queryFacets(scope: BikeScope): Promise<Facets> {
 
 export async function querySettings(): Promise<Settings> {
   const [row] = await client()<Settings[]>`
-    select whatsapp, phone, address, hours, map_url as "mapUrl", instagram, snapchat, tiktok, x, faqs from shop_settings`;
+    select whatsapp, phone, address, hours, map_url as "mapUrl", instagram, snapchat, tiktok, x, faqs, delete_sold as "deleteSold" from shop_settings`;
   return { ...row };
 }

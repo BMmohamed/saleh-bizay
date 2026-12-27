@@ -5,8 +5,8 @@ import { useState, useTransition } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
 import { saveShop } from "@/app/(admin)/admin/actions";
 import type { Errors } from "@/lib/bike-input";
-import { type Settings, socials } from "@/lib/settings";
-import { Section, TextField, useUnsavedWarning } from "@/components/fields";
+import { type Settings, SOLD_DELETE_DAYS, SOLD_HIDE_DAYS, socials } from "@/lib/settings";
+import { Section, TextField, Toggle, useUnsavedWarning } from "@/components/fields";
 
 export function SettingsForm({ initial }: { initial: Settings }) {
   return <Form key={useRouter().bfcacheId} initial={initial} />;
@@ -23,7 +23,7 @@ function Form({ initial }: { initial: Settings }) {
     setState("dirty");
     setDraft((d) => ({ ...d, ...change }));
   }
-  const bind = (key: Exclude<keyof Settings, "faqs">) => ({ value: draft[key], onChange: (v: string) => update({ [key]: v }), error: errors[key] });
+  const bind = (key: Exclude<keyof Settings, "faqs" | "deleteSold">) => ({ value: draft[key], onChange: (v: string) => update({ [key]: v }), error: errors[key] });
   const setFaq = (i: number, change: Partial<Settings["faqs"][number]>) => update({ faqs: draft.faqs.map((f, n) => (n === i ? { ...f, ...change } : f)) });
 
   function save() {
@@ -67,6 +67,17 @@ function Form({ initial }: { initial: Settings }) {
           </div>
         ))}
         <button type="button" onClick={() => update({ faqs: [...draft.faqs, { q: "", a: "" }] })} className="btn-line"><Plus aria-hidden size={18} />إضافة سؤال</button>
+      </Section>
+
+      <Section title="الدراجات المباعة">
+        <Toggle
+          label="حذف تلقائي بعد أسبوع من البيع"
+          hint={draft.deleteSold
+            ? `تُحذف الدراجة وصورها نهائيًا بعد ${SOLD_DELETE_DAYS} أيام، ولا يمكن استرجاعها. يشمل المباعة سابقًا.`
+            : `لا يُحذف شيء. تختفي المباعة من القوائم بعد ${SOLD_HIDE_DAYS} يومًا وتبقى عندك هنا.`}
+          checked={draft.deleteSold}
+          onChange={(deleteSold) => update({ deleteSold })}
+        />
       </Section>
 
       <Section title="نسخة احتياطية" hint="ملف فيه بيانات كل الدراجات والطلبات ومعلومات المعرض. فيه أرقام البائعين، فاحفظه عندك فقط. الصور نفسها غير مشمولة.">

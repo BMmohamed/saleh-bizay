@@ -9,7 +9,7 @@ import { availabilities, type Availability } from "@/lib/bike-input";
 
 type Row = {
   id: number; name: string; brand: string; model: string; image?: string; price: number | null; priceHidden: boolean;
-  availability: Availability; featured: boolean; published: boolean; missing: string[]; expired: boolean;
+  availability: Availability; featured: boolean; published: boolean; missing: string[]; soldNote?: string;
 };
 
 export function AdminBikes({ bikes }: { bikes: Row[] }) {
@@ -52,7 +52,7 @@ function BikeRow({ bike: b }: { bike: Row }) {
             رقم {b.id} • {b.price ? `${b.price.toLocaleString("en-US")} ر.س${b.priceHidden ? " (مخفي)" : ""}` : "بدون سعر"}
           </p>
           {!b.published && <p className="mt-1 text-sm font-semibold text-danger">مخفية عن الزبائن</p>}
-          {b.published && b.expired && <p className="mt-1 text-sm text-ink-soft">مباعة من أسبوعين، اختفت من القوائم</p>}
+          {b.soldNote && <p className="mt-1 text-sm text-ink-soft">{b.soldNote}</p>}
           {b.missing.length > 0 && <p className="mt-1 text-xs leading-5 text-ink-soft">ناقص: {b.missing.join("، ")}</p>}
         </div>
       </div>

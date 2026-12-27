@@ -4,8 +4,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
-// النسخة التجريبية فقط. نسخة الزبائن (production) تُضاف عند الإطلاق
-const TARGET = "preview";
+// النسخة العامة والنسخ التجريبية
+const TARGET = "production,preview";
 const KEYS = { DATABASE_URL: true, SUPABASE_SECRET_KEY: true, ADMIN_EMAIL: true, SUPABASE_URL: false, SUPABASE_PUBLISHABLE_KEY: false };
 
 const values = parseEnv(readFileSync(".env.supabase.local", "utf8"));
