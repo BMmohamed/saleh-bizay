@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* الهوية البصرية — القيم من design/stitch_.zip (5.md) */
+@theme {
+  --color-gold: #d4a13e;
+  --color-obsidian: #0e0e0e;
+  --color-coal: #1c1b1b;
+  --color-paper: #fcf9f8;
+  --color-card: #ffffff;
+  --color-sand: #f0edec;
+  --color-ink: #1c1b1b;
+  --color-ink-soft: #4f4536;
+  --color-line: #d3c4b1;
+  --color-line-strong: #817564;
+  --color-bronze: #7c5800;
+  --color-mist: #e5e2e1;
+  --color-danger: #a3261b;
+
+  --font-body: var(--font-plex), system-ui, sans-serif;
+  --font-display: var(--font-cairo), system-ui, sans-serif;
+
+  --radius-sm: 4px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-obsidian);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1280px] px-4 md:px-6;
+  }
+  .btn,
+  .btn-gold,
+  .btn-line {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-semibold transition-colors duration-150;
+  }
+  .btn-gold {
+    @apply bg-gold text-obsidian hover:bg-[#e3b250];
+  }
+  .btn-line {
+    @apply border border-line bg-sand text-ink hover:border-bronze hover:text-bronze;
+  }
+  .panel {
+    @apply rounded-sm border border-line bg-card;
+  }
+  .field {
+    @apply h-11 w-full min-w-0 rounded-sm border border-line-strong bg-card px-3 text-base text-ink placeholder:text-ink-soft/70 md:text-sm;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-2 border-danger;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

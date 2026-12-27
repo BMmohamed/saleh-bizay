@@ -1,0 +1,27 @@
+import type { Metadata, Viewport } from "next";
+import { Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import "./globals.css";
+
+const cairo = Cairo({ variable: "--font-cairo", subsets: ["arabic", "latin"] });
+const plex = IBM_Plex_Sans_Arabic({
+  variable: "--font-plex",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600"],
+});
+
+export const metadata: Metadata = {
+  title: { default: "صالح البزيعي | دراجات نارية جديدة ومستعملة", template: "%s | صالح البزيعي" },
+  description: "دراجات نارية جديدة ومستعملة في معرض صالح البزيعي، بالصور والمواصفات الكاملة والسعر.",
+};
+
+export const viewport: Viewport = { themeColor: "#0e0e0e" };
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${plex.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+      </body>
+    </html>
+  );
+}
