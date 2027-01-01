@@ -10,6 +10,7 @@ import { BIKES_TAG, SETTINGS_TAG } from "@/lib/data";
 import * as sell from "@/lib/sell-db";
 import { isRequestStatus } from "@/lib/sell-input";
 import { parseSettings } from "@/lib/settings";
+import { setFillLink } from "@/lib/specs-db";
 import { deleteImages } from "@/lib/storage";
 
 export type SaveResult = { ok: true; id?: number } | { ok: false; errors: Errors };
@@ -95,6 +96,12 @@ export async function saveShop(input: unknown): Promise<SaveResult> {
   // مدة ظهور المباعة في القوائم تتبع إعداد الحذف التلقائي
   updateTag(BIKES_TAG);
   return { ok: true };
+}
+
+/** يرجع رمز الرابط الجديد، أو null بعد الإيقاف */
+export async function changeFillLink(on: boolean): Promise<string | null> {
+  await requireAdmin();
+  return setFillLink(on === true);
 }
 
 export async function changeRequestStatus(id: number, status: string) {

@@ -58,7 +58,7 @@ export function httpsUrl(value: string): string | undefined {
   }
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** التحقق على الخادم من كل ما يصل من النموذج */
 export function parseBike(raw: unknown): Parsed<BikeInput> {

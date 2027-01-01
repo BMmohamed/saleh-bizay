@@ -10,6 +10,9 @@ import { conditionLabel, engineLabel, mileageLabel, priceLabel, priceMessage } f
 import { getBike, getBikes, getSimilarBikes } from "@/lib/data";
 import { type ExtraKey, extraFields } from "@/lib/bike-input";
 
+// بعد كل حفظ يعيد Next بناء الصفحة وهو لا يعرف رقم الدراجة بعد. بدون هذا السطر يتوقف بخطأ 500
+export const instant = false;
+
 export async function generateStaticParams() {
   const bikes = await getBikes("all");
   // Next يطلب صفحة واحدة على الأقل حتى لو المعرض فارغ

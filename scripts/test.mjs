@@ -11,5 +11,5 @@ const run = (port, ...files) =>
     spawn(process.execPath, ["scripts/with-db.mjs", "--test", "--test-concurrency=1", ...files], { stdio: "inherit", env: { ...env, LOCAL_DB_PORT: port } }).on("exit", (code) => done(code ?? 1)),
   );
 // اختبار Supabase يغيّر صلاحيات القاعدة، فله قاعدة مؤقتة وحده
-const codes = await Promise.all([run("54330", "tests/bikes.test.ts", "tests/admin.test.ts", "tests/sell.test.ts"), run("54331", "tests/supabase.test.ts")]);
+const codes = await Promise.all([run("54330", "tests/bikes.test.ts", "tests/admin.test.ts", "tests/sell.test.ts", "tests/specs.test.ts"), run("54331", "tests/supabase.test.ts")]);
 process.exit(Math.max(...codes));

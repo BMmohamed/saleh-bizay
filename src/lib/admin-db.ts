@@ -92,6 +92,7 @@ export async function exportAll() {
   const sql = client();
   const bikes = await sql`select * from bikes order by id`;
   const [settings] = await sql`select * from shop_settings`;
+  delete settings.fill_token;
   const sellRequests = await sql`select * from sell_requests order by id`;
   return { exportedAt: new Date().toISOString(), bikes: bikes.map((b) => ({ ...b, search_text: undefined })), settings, sellRequests };
 }
