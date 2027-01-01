@@ -80,7 +80,7 @@ export async function querySimilar(bike: Pick<Bike, "id" | "type" | "condition">
     limit ${count}`;
 }
 
-export type Facets = { types: string[]; brands: string[]; years: number[] };
+export type Facets = { types: string[]; brands: string[]; years: number[]; hasPrices: boolean };
 
 export async function queryFacets(scope: BikeScope): Promise<Facets> {
   const sql = client();
@@ -88,7 +88,8 @@ export async function queryFacets(scope: BikeScope): Promise<Facets> {
     select
       coalesce(array_agg(distinct type), '{}') as types,
       coalesce(array_agg(distinct brand), '{}') as brands,
-      coalesce(array_agg(distinct year order by year desc) filter (where year is not null), '{}') as years
+      coalesce(array_agg(distinct year order by year desc) filter (where year is not null), '{}') as years,
+      count(price) > 0 as "hasPrices"
     from public_bikes where ${visible(sql, scope)}`;
   return { ...row };
 }

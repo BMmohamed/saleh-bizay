@@ -90,3 +90,127 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* اللوجو لا يُحدَّد ولا يُسحب كصورة */
+.hero-logo,
+img[src="/brand.svg"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* الغلاف */
+.hero-box { user-select: none; -webkit-user-select: none; }
+.hero-box {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  max-width: 1920px;
+  margin-inline: auto;
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+@media (min-width: 1024px) {
+  .hero-media { object-position: 38% 60%; }
+}
+/* الشاشات الضيقة من مقاس الكمبيوتر: الكتابة تقترب من الدولاب، فيُظلَّل ما وراءها */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to left, rgb(14 14 14 / 0.92) 38%, transparent 62%);
+  }
+}
+@media (min-width: 1921px) {
+  .hero-box { mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+}
+
+.hero-logo {
+  /* مسافة الدخول: من خارج حافة الشاشة اليمنى مهما كان عرضها */
+  --ride: calc(50vw + 180px);
+  transform-origin: 50% 100%;
+}
+@media (min-width: 1024px) {
+  .hero-logo { --ride: calc(500px + max(0px, (100vw - 1280px) / 2)); }
+}
+.hero-logo-shine,
+.hero-logo-trail {
+  position: absolute;
+  pointer-events: none;
+}
+.hero-logo-shine {
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 44%, rgb(255 244 214 / 0.8) 50%, transparent 56%) no-repeat 130% 0 / 300% 100%;
+  mask: url("/brand.svg") center / 100% 100% no-repeat;
+}
+.hero-logo-trail {
+  left: 97%;
+  width: 260px;
+  height: 3px;
+  background: linear-gradient(to right, var(--color-gold), transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-logo { animation: logo-ride 1.15s linear 0.3s both; }
+  .hero-logo-trail { animation: logo-trail 1.15s linear 0.3s both; }
+  .hero-logo-shine { animation: logo-shine 2.6s ease-in-out 1.7s infinite; }
+}
+@keyframes logo-ride {
+  0% { transform: translateX(calc(var(--ride) * 1.0000)) skewX(-12.41deg); }
+  5% { transform: translateX(calc(var(--ride) * 0.8122)) skewX(-12.41deg); }
+  10% { transform: translateX(calc(var(--ride) * 0.6480)) skewX(-12.41deg); }
+  15% { transform: translateX(calc(var(--ride) * 0.5057)) skewX(-12.41deg); }
+  20% { transform: translateX(calc(var(--ride) * 0.3840)) skewX(-12.41deg); }
+  25% { transform: translateX(calc(var(--ride) * 0.2812)) skewX(-12.41deg); }
+  30% { transform: translateX(calc(var(--ride) * 0.1960)) skewX(-11.39deg); }
+  35% { transform: translateX(calc(var(--ride) * 0.1267)) skewX(-9.10deg); }
+  40% { transform: translateX(calc(var(--ride) * 0.0720)) skewX(-7.02deg); }
+  45% { transform: translateX(calc(var(--ride) * 0.0303)) skewX(-5.16deg); }
+  50% { transform: translateX(calc(var(--ride) * -0.0000)) skewX(-3.52deg); }
+  55% { transform: translateX(calc(var(--ride) * -0.0203)) skewX(-2.12deg); }
+  60% { transform: translateX(calc(var(--ride) * -0.0320)) skewX(-0.96deg); }
+  65% { transform: translateX(calc(var(--ride) * -0.0368)) skewX(-0.03deg); }
+  70% { transform: translateX(calc(var(--ride) * -0.0360)) skewX(0.66deg); }
+  75% { transform: translateX(calc(var(--ride) * -0.0312)) skewX(1.10deg); }
+  80% { transform: translateX(calc(var(--ride) * -0.0240)) skewX(1.31deg); }
+  85% { transform: translateX(calc(var(--ride) * -0.0158)) skewX(1.28deg); }
+  90% { transform: translateX(calc(var(--ride) * -0.0080)) skewX(1.01deg); }
+  95% { transform: translateX(calc(var(--ride) * -0.0023)) skewX(0.50deg); }
+  100% { transform: translateX(calc(var(--ride) * -0.0000)) skewX(0.00deg); }
+}
+@keyframes logo-trail {
+  0% { transform: scaleX(0.976); }
+  5% { transform: scaleX(0.855); }
+  10% { transform: scaleX(0.742); }
+  15% { transform: scaleX(0.637); }
+  20% { transform: scaleX(0.539); }
+  25% { transform: scaleX(0.449); }
+  30% { transform: scaleX(0.366); }
+  35% { transform: scaleX(0.291); }
+  40% { transform: scaleX(0.224); }
+  45% { transform: scaleX(0.164); }
+  50% { transform: scaleX(0.112); }
+  55% { transform: scaleX(0.067); }
+  60% { transform: scaleX(0.030); }
+  65% { transform: scaleX(0.001); }
+  70% { transform: scaleX(0.000); }
+  75% { transform: scaleX(0.000); }
+  80% { transform: scaleX(0.000); }
+  85% { transform: scaleX(0.000); }
+  90% { transform: scaleX(0.000); }
+  95% { transform: scaleX(0.000); }
+  100% { transform: scaleX(0.000); }
+}
+@keyframes logo-shine {
+  0% { opacity: 1; background-position: 100% 0; }
+  45%, 100% { opacity: 1; background-position: 0 0; }
+}

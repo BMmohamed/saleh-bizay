@@ -64,6 +64,8 @@ export function BikeFilters({ facets, children }: { facets: Facets; children: Re
 
   const active = panelKeys.filter((k) => params.get(k)).length;
   const value = (key: string) => params.get(key) ?? "";
+  // بدون أسعار لا فائدة من فلتر السعر وترتيبه، إلا إذا كانا في الرابط فيبقيان حتى يعرف الزائر سبب النتيجة
+  const showPrice = facets.hasPrices || Boolean(value("priceMin") || value("priceMax") || value("sort").startsWith("price-"));
 
   function apply(delay = 0) {
     clearTimeout(timer.current);
@@ -119,12 +121,12 @@ export function BikeFilters({ facets, children }: { facets: Facets; children: Re
           <label className="md:w-52">
             <span className="sr-only">الترتيب</span>
             <select name="sort" defaultValue={value("sort") || "newest"} className={field}>
-              {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(sorts).filter(([k]) => showPrice || !k.startsWith("price-")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
         </div>
 
-        <div id={panelId} className={`panel grid-cols-2 gap-3 p-4 md:grid-cols-4 lg:grid lg:grid-cols-[1fr_1.2fr_1.7fr_1.4fr_auto] lg:items-end ${open ? "grid" : "hidden"}`}>
+        <div id={panelId} className={`panel grid-cols-2 gap-3 p-4 md:grid-cols-4 lg:grid lg:items-end ${showPrice ? "lg:grid-cols-[1fr_1.2fr_1.7fr_1.4fr_auto]" : "lg:grid-cols-[1fr_1.2fr_1.4fr_auto]"} ${open ? "grid" : "hidden"}`}>
           <Labeled label="الماركة">
             <select name="brand" defaultValue={value("brand")} className={field}>
               <option value="">كل الماركات</option>
@@ -137,13 +139,15 @@ export function BikeFilters({ facets, children }: { facets: Facets; children: Re
               {Object.entries(engines).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </Labeled>
-          <fieldset className="col-span-2 lg:col-span-1">
-            <legend className="mb-1 text-xs font-medium text-ink-soft">السعر (ر.س)</legend>
-            <div className="flex gap-2">
-              <input type="text" inputMode="numeric" name="priceMin" defaultValue={value("priceMin")} aria-label="أقل سعر" placeholder="من" className={field} />
-              <input type="text" inputMode="numeric" name="priceMax" defaultValue={value("priceMax")} aria-label="أعلى سعر" placeholder="إلى" className={field} />
-            </div>
-          </fieldset>
+          {showPrice && (
+            <fieldset className="col-span-2 lg:col-span-1">
+              <legend className="mb-1 text-xs font-medium text-ink-soft">السعر (ر.س)</legend>
+              <div className="flex gap-2">
+                <input type="text" inputMode="numeric" name="priceMin" defaultValue={value("priceMin")} aria-label="أقل سعر" placeholder="من" className={field} />
+                <input type="text" inputMode="numeric" name="priceMax" defaultValue={value("priceMax")} aria-label="أعلى سعر" placeholder="إلى" className={field} />
+              </div>
+            </fieldset>
+          )}
           <fieldset className="col-span-2 lg:col-span-1">
             <legend className="mb-1 text-xs font-medium text-ink-soft">السنة</legend>
             <div className="flex gap-2">

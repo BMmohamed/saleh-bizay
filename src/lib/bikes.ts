@@ -37,6 +37,20 @@ export const priceLabel = (b: Bike) => (b.price ? `${number.format(b.price)} ر.
 export const engineLabel = (b: Bike) => `${b.engineCc} سي سي`;
 export const mileageLabel = (b: Bike) => `${number.format(b.mileageKm)} كم`;
 
+/** عدد الدراجات بصيغة عربية صحيحة */
+export const countLabel = (n: number) => (n === 1 ? "دراجة واحدة" : n === 2 ? "دراجتان" : `${n} ${n <= 10 ? "دراجات" : "دراجة"}`);
+
+/** الماركات الأكثر عددًا، ومع كل واحدة صورة أحدث دراجة فيها */
+export function topBrands(bikes: Pick<Bike, "brand" | "images">[], max = 6) {
+  const groups = new Map<string, { brand: string; image: string; count: number }>();
+  for (const { brand, images } of bikes) {
+    const g = groups.get(brand);
+    if (g) g.count++;
+    else groups.set(brand, { brand, image: images[0], count: 1 });
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count).slice(0, max);
+}
+
 export function priceMessage(b: Pick<Bike, "id" | "name" | "price">, siteUrl = process.env.NEXT_PUBLIC_SITE_URL) {
   const ask = b.price ? "آخر سعر" : "سعر";
   const text = `السلام عليكم، أستفسر عن ${ask} ${b.name}، رقم ${b.id}`;

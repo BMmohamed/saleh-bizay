@@ -12,7 +12,7 @@ const plex = IBM_Plex_Sans_Arabic({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "صالح البزيعي | دراجات نارية جديدة ومستعملة", template: "%s | صالح البزيعي" },
-  description: "دراجات نارية جديدة ومستعملة في معرض صالح البزيعي، بالصور والمواصفات الكاملة والسعر.",
+  description: "دراجات نارية جديدة ومستعملة في معرض صالح البزيعي، بالصور والمواصفات.",
 };
 
 export const viewport: Viewport = { themeColor: "#0e0e0e" };

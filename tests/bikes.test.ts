@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { client, closeDb, queryBike, queryBikes, queryFacets, querySimilar } from "../src/lib/db.ts";
 import { parseFilters, type RawParams } from "../src/lib/filters.ts";
-import { priceMessage } from "../src/lib/bikes.ts";
+import { countLabel, topBrands, priceMessage } from "../src/lib/bikes.ts";
 
 after(closeDb);
 const ids = async (raw: RawParams, scope: Parameters<typeof queryBikes>[0] = "all") =>
@@ -50,6 +50,25 @@ test("الدراجة والمشابهة والخيارات", async () => {
   assert.equal(await queryBike(999), undefined);
   assert.equal((await querySimilar(bike!, 4)).some((b) => b.id === 101 || b.availability === "sold"), false);
   assert.deepEqual((await queryFacets("new")).years, [2026, 2025]);
+});
+
+test("فلتر السعر يظهر فقط إذا وُجد سعر ظاهر", async () => {
+  const sql = client();
+  assert.equal((await queryFacets("all")).hasPrices, true);
+  await sql`update bikes set price_hidden = true`;
+  try {
+    assert.equal((await queryFacets("all")).hasPrices, false);
+  } finally {
+    await sql`update bikes set price_hidden = false`;
+  }
+});
+
+test("الماركات الأكثر عددًا", () => {
+  const b = (brand: string, image: string) => ({ brand, images: [image] });
+  assert.deepEqual(topBrands([b("أ", "1"), b("ب", "2"), b("ب", "3"), b("ج", "4")], 2), [
+    { brand: "ب", image: "2", count: 2 }, { brand: "أ", image: "1", count: 1 },
+  ]);
+  assert.deepEqual([1, 2, 10, 11].map(countLabel), ["دراجة واحدة", "دراجتان", "10 دراجات", "11 دراجة"]);
 });
 
 test("رسالة واتساب", () => {

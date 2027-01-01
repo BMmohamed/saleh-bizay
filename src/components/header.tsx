@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { nav } from "@/lib/site";
+import type { NavLink } from "@/lib/site";
 
-export function Header() {
+export function Header({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   return (
     <header
@@ -26,11 +26,11 @@ export function Header() {
             {open ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}
           </button>
           <Link href="/" onClick={() => setOpen(false)} aria-label="صالح البزيعي، الصفحة الرئيسية">
-            <Image src="/logo.png" alt="" width={640} height={324} sizes="130px" loading="eager" className="h-12 w-auto md:h-[60px]" />
+            <Image src="/brand.svg" alt="" width={621} height={267} sizes="130px" loading="eager" className="h-12 w-auto md:h-[60px]" />
           </Link>
         </div>
         <nav aria-label="التنقل الرئيسي" className="hidden gap-8 lg:flex">
-          {nav.map((n) => (
+          {links.map((n) => (
             <Link key={n.href} href={n.href} className="py-2 text-[15px] font-medium text-mist transition-colors hover:text-gold">
               {n.label}
             </Link>
@@ -42,7 +42,7 @@ export function Header() {
       </div>
       <nav id="mobile-nav" aria-label="قائمة الجوال" hidden={!open} className="border-t border-white/10 lg:hidden">
         <ul className="wrap divide-y divide-white/10 py-2">
-          {nav.map((n) => (
+          {links.map((n) => (
             <li key={n.href}>
               <Link href={n.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center font-medium hover:text-gold">
                 {n.label}

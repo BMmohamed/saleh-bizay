@@ -40,7 +40,7 @@ async function Results({ scope, searchParams }: Pick<Props, "scope" | "searchPar
       ) : (
         <div className="panel flex flex-col items-start gap-3 p-6 md:p-10">
           <h2 className="text-xl font-bold">لا توجد دراجات بهذه المواصفات</h2>
-          <p className="text-sm text-ink-soft md:text-base">جرّب توسيع السعر أو السنة، أو شاهد كل الموجود في المعرض.</p>
+          <p className="text-sm text-ink-soft md:text-base">جرّب تغيير الفلاتر، أو شاهد كل الموجود في المعرض.</p>
           <Link href="/bikes" className="btn-gold">عرض كل الدراجات</Link>
         </div>
       )}

@@ -18,7 +18,7 @@ export function AdminNav({ newRequests }: { newRequests: number }) {
   return (
     <header className="border-b border-gold/30 bg-obsidian text-white">
       <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 md:px-6">
-        <Image src="/logo.png" alt="صالح البزيعي" width={640} height={324} sizes="110px" loading="eager" className="h-11 w-auto" />
+        <Image src="/brand.svg" alt="صالح البزيعي" width={621} height={267} sizes="110px" loading="eager" className="h-11 w-auto" />
         <div className="flex gap-1 text-sm font-medium">
           <a href="/" target="_blank" className="inline-flex min-h-11 items-center gap-1.5 px-2 hover:text-gold"><ExternalLink aria-hidden size={17} />الموقع</a>
           <button

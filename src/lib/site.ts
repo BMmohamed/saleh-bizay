@@ -1,6 +1,6 @@
-export const PENDING = "يُضاف قبل الإطلاق";
+export type NavLink = { href: string; label: string };
 
-export const nav = [
+export const nav: NavLink[] = [
   { href: "/", label: "الرئيسية" },
   { href: "/bikes/new", label: "دراجات جديدة" },
   { href: "/bikes/used", label: "دراجات مستعملة" },

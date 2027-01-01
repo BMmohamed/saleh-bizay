@@ -23,7 +23,7 @@ export function SectionTitle({ title, href }: { title: string; href?: string }) 
 
 /** شارة الصورة: المباعة والمحجوزة أهم للزبون من جديد/مستعمل */
 export function BikeBadge({ bike }: { bike: Bike }) {
-  const base = "absolute right-2.5 top-2.5 rounded-sm px-2 py-1 text-xs font-medium";
+  const base = "absolute right-1.5 top-1.5 rounded-sm px-1.5 py-0.5 text-[10px] font-medium leading-4 md:right-2.5 md:top-2.5 md:px-2 md:py-1 md:text-xs";
   if (bike.availability === "sold") return <span className={`${base} bg-obsidian text-white ring-1 ring-white/40`}>مباعة</span>;
   if (bike.availability === "reserved") return <span className={`${base} bg-white text-ink ring-1 ring-line-strong`}>محجوزة</span>;
   return (

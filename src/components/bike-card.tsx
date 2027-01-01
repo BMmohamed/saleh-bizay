@@ -49,10 +49,10 @@ export function BikeCard({ bike, sizes }: { bike: Bike; sizes: string }) {
           ) : (
             <WhatsappLink
               text={priceMessage(bike)}
-              aria-label={`اسأل عن آخر سعر ${bike.name} عبر واتساب`}
+              aria-label={`${bike.price ? "اسأل عن آخر سعر" : "اسأل عن السعر؟"} ${bike.name} عبر واتساب`}
               className="relative z-10 inline-flex min-h-10 items-center rounded-sm bg-gold px-3 text-xs font-semibold text-obsidian transition-colors hover:bg-[#e3b250] md:text-sm"
             >
-              آخر سعر
+              {bike.price ? "آخر سعر" : "السعر؟"}
             </WhatsappLink>
           )}
           <span aria-hidden className="inline-flex items-center gap-0.5 text-xs font-medium text-ink-soft group-hover:text-bronze md:text-sm">
@@ -69,7 +69,7 @@ export function BikeRail({ bikes }: { bikes: Bike[] }) {
   return (
     <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:px-0 lg:grid-cols-4">
       {bikes.map((b, i) => (
-        <li key={b.id} className={`w-40 shrink-0 snap-start md:w-auto ${i === 3 ? "md:hidden lg:block" : ""}`}>
+        <li key={b.id} className={`w-40 shrink-0 snap-start md:w-auto ${i >= bikes.length - (bikes.length % 3) && bikes.length > 3 ? "md:hidden lg:block" : ""}`}>
           <BikeCard bike={b} sizes="(min-width:1024px) 300px, (min-width:768px) 33vw, 160px" />
         </li>
       ))}
