@@ -8,7 +8,7 @@ import { parseSell } from "../src/lib/sell-input.ts";
 import { deleteImages, readImage, readRequestImage, saveRequestImage } from "../src/lib/storage.ts";
 
 after(closeDb);
-const valid = { name: "بائع تجريبي", phone: "٠٥١٢٣٤٥٦٧٨", brand: "ماركة", model: "Z9", year: "", mileageKm: "15,000", engineCc: "650", state: "جيدة", askingPrice: "٢٠٠٠٠", notes: "ملاحظة خاصة" };
+const valid = { name: "بائع تجريبي", phone: "٠٩٩١٢٣٤٥٦٧", brand: "ماركة", model: "Z9", year: "", mileageKm: "15,000", engineCc: "650", state: "جيدة", askingPrice: "٢٠٠٠٠", notes: "ملاحظة خاصة" };
 const photo = async () => (await saveRequestImage(await sharp({ create: { width: 40, height: 30, channels: 3, background: "#333" } }).png().toBuffer()))!;
 const add = async (images: string[]) => {
   const r = parseSell(valid);
@@ -19,7 +19,7 @@ const add = async (images: string[]) => {
 test("نموذج البيع: السنة والملاحظات فقط اختيارية", () => {
   const r = parseSell(valid);
   assert.ok(r.ok);
-  assert.deepEqual([r.data.phone, r.data.mileageKm, r.data.askingPrice, r.data.year], ["966512345678", 15000, 20000, null]);
+  assert.deepEqual([r.data.phone, r.data.mileageKm, r.data.askingPrice, r.data.year], ["963991234567", 15000, 20000, null]);
   const empty = parseSell({});
   assert.ok(!empty.ok);
   assert.deepEqual(Object.keys(empty.errors).sort(), ["askingPrice", "brand", "engineCc", "mileageKm", "model", "name", "phone", "state"]);

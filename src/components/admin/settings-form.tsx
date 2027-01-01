@@ -43,7 +43,7 @@ function Form({ initial }: { initial: Settings }) {
       <h1 className="text-2xl font-bold">معلومات المعرض</h1>
 
       <Section title="التواصل">
-        <TextField label="رقم واتساب" type="tel" ltr placeholder="05XXXXXXXX" hint="تصل عليه رسائل كل الدراجات" {...bind("whatsapp")} />
+        <TextField label="رقم واتساب" type="tel" ltr placeholder="09XXXXXXXX" hint="تصل عليه رسائل كل الدراجات" {...bind("whatsapp")} />
         <TextField label="رقم الهاتف" type="tel" ltr hint="يظهر في قسم التواصل" {...bind("phone")} />
         <TextField label="العنوان" {...bind("address")} />
         <TextField label="رابط الموقع في خرائط Google" type="url" ltr placeholder="https://maps.app.goo.gl/…" {...bind("mapUrl")} />

@@ -6,7 +6,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${ver
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_SITE_URL: siteUrl },
-  /* config options here */
+  // لا يُفتح الموقع داخل إطار موقع آخر، ولا يُخمَّن نوع الملفات
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   // القاعدة المحلية لا تتحمل عدة عمليات بناء متزامنة

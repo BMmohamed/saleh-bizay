@@ -46,7 +46,7 @@ function RequestCard({ request: r }: { request: Row }) {
     });
   const message = `السلام عليكم ${r.name}، معك معرض صالح البزيعي بخصوص طلب بيع ${r.brand} ${r.model}، رقم الطلب ${r.id}`;
   const details = [
-    ["السعر المطلوب", `${number(r.askingPrice)} ر.س`],
+    ["السعر المطلوب", `${number(r.askingPrice)} ل.س`],
     ["الحالة", r.state],
     ["الممشى", `${number(r.mileageKm)} كم`],
     ["سعة المحرك", `${r.engineCc} سي سي`],

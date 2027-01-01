@@ -19,7 +19,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/bikes/[id]">): Promise<Metadata> {
   const bike = await getBike((await params).id);
   if (!bike) return { title: "الدراجة غير موجودة" };
-  return { title: bike.name, description: `${bike.name}، ${conditionLabel(bike)}، ${engineLabel(bike)}، ${mileageLabel(bike)}.` };
+  const description = `${bike.name}، ${conditionLabel(bike)}، ${engineLabel(bike)}، ${mileageLabel(bike)}.`;
+  const [image] = bike.images;
+  // واتساب لا يعرض webp دائمًا، فالمشاركة لها نسخة jpg من أول صورة
+  const url = image?.startsWith("/media/") ? image.replace("/media/", "/share/").replace(".webp", ".jpg") : "/share.jpg";
+  return { title: bike.name, description, openGraph: { siteName: "صالح البزيعي", locale: "ar", type: "website", title: bike.name, description, images: [url] } };
 }
 
 export default async function Page({ params }: PageProps<"/bikes/[id]">) {

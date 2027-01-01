@@ -44,7 +44,7 @@ export function parseSell(raw: Record<string, unknown>): Parsed<SellInput> {
   };
   const typedPhone = text("phone", 30, "اكتب رقم جوالك");
   const phone = normalizeWhatsapp(typedPhone);
-  if (typedPhone && !phone) errors.phone = "الرقم غير صحيح. مثال: 0512345678";
+  if (typedPhone && !phone) errors.phone = "الرقم غير صحيح. مثال: 0991234567، أو اكتبه مع رمز الدولة";
   const state = text("state", 40);
   if (!(bikeStates as readonly string[]).includes(state)) errors.state = "اختر حالة الدراجة";
   const data = {
@@ -56,7 +56,7 @@ export function parseSell(raw: Record<string, unknown>): Parsed<SellInput> {
     mileageKm: int("mileageKm", 0, 9999999, "اكتب الممشى"),
     engineCc: int("engineCc", 1, 9999, "اكتب سعة المحرك"),
     state,
-    askingPrice: int("askingPrice", 1, 99999999, "اكتب السعر المطلوب"),
+    askingPrice: int("askingPrice", 1, 999999999, "اكتب السعر المطلوب"),
     notes: text("notes", 1000) || null,
   };
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: data as SellInput };

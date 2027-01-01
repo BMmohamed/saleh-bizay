@@ -77,17 +77,19 @@ test("المسودة الناقصة تُحفظ، والقاعدة نفسها ت�
 });
 
 test("معلومات المعرض", async () => {
-  for (const n of ["0512345678", "٠٥١٢٣٤٥٦٧٨", "+966 51 234 5678", "00966512345678", "512345678", "9660512345678"]) assert.equal(normalizeWhatsapp(n), "966512345678", n);
-  for (const n of ["05123", "96651234", "abc"]) assert.equal(normalizeWhatsapp(n), undefined, n);
+  for (const n of ["0991234567", "٠٩٩١٢٣٤٥٦٧", "+963 991 234 567", "00963991234567", "991234567", "9630991234567"]) assert.equal(normalizeWhatsapp(n), "963991234567", n);
+  for (const n of ["05347126472", "+90 534 712 6472", "00905347126472", "5347126472"]) assert.equal(normalizeWhatsapp(n), "905347126472", n);
+  assert.equal(normalizeWhatsapp("+966 51 234 5678"), "966512345678");
+  for (const n of ["05123", "0512345678", "96399123", "963112345678", "9021212345", "abc"]) assert.equal(normalizeWhatsapp(n), undefined, n);
   assert.ok(!parseSettings({ mapUrl: "javascript:alert(1)" }).ok);
   assert.ok(!parseSettings({ faqs: [{ q: "", a: "جواب" }] }).ok);
-  const r = parseSettings({ whatsapp: "0512345678", mapUrl: "maps.app.goo.gl/abc", faqs: [{ q: "س؟", a: "ج" }, { q: "", a: "" }] });
+  const r = parseSettings({ whatsapp: "0991234567", mapUrl: "maps.app.goo.gl/abc", faqs: [{ q: "س؟", a: "ج" }, { q: "", a: "" }] });
   assert.ok(r.ok);
   await admin.saveSettings(r.data);
   assert.deepEqual(await querySettings(), { ...r.data, mapUrl: "https://maps.app.goo.gl/abc" });
   const backup = await admin.exportAll();
   assert.equal(backup.bikes.length, 8);
-  assert.equal(backup.settings.whatsapp, "966512345678");
+  assert.equal(backup.settings.whatsapp, "963991234567");
 });
 
 test("الدخول: حساب واحد، قفل بعد 5 محاولات، وجلسة تنتهي بالخروج", async () => {

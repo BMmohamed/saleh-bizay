@@ -39,7 +39,7 @@ export function parseFilters(raw: RawParams): Filters {
   };
   const int = (key: string) => {
     const digits = latinDigits(text(key) ?? "").replace(/[,٬\s]/g, "");
-    return /^\d{1,8}$/.test(digits) ? Number(digits) : undefined;
+    return /^\d{1,9}$/.test(digits) ? Number(digits) : undefined;
   };
   const engine = text("engine");
   const sort = text("sort");

@@ -49,7 +49,7 @@ function BikeRow({ bike: b }: { bike: Row }) {
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold">{b.name}</h2>
           <p className="text-sm text-ink-soft">
-            رقم {b.id} • {b.price ? `${b.price.toLocaleString("en-US")} ر.س${b.priceHidden ? " (مخفي)" : ""}` : "بدون سعر"}
+            رقم {b.id} • {b.price ? `${b.price.toLocaleString("en-US")} ل.س${b.priceHidden ? " (مخفي)" : ""}` : "بدون سعر"}
           </p>
           {!b.published && <p className="mt-1 text-sm font-semibold text-danger">مخفية عن الزبائن</p>}
           {b.soldNote && <p className="mt-1 text-sm text-ink-soft">{b.soldNote}</p>}

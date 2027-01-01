@@ -33,7 +33,7 @@ const number = new Intl.NumberFormat("en-US");
 
 export const conditionName = (b: Bike) => (b.condition === "new" ? "جديد" : "مستعمل");
 export const conditionLabel = (b: Bike) => (b.year ? `${conditionName(b)} ${b.year}` : conditionName(b));
-export const priceLabel = (b: Bike) => (b.price ? `${number.format(b.price)} ر.س` : "عند التواصل");
+export const priceLabel = (b: Bike) => (b.price ? `${number.format(b.price)} ل.س` : "عند التواصل");
 export const engineLabel = (b: Bike) => `${b.engineCc} سي سي`;
 export const mileageLabel = (b: Bike) => `${number.format(b.mileageKm)} كم`;
 

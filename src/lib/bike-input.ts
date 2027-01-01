@@ -97,7 +97,7 @@ export function parseBike(raw: unknown): Parsed<BikeInput> {
     brakes: optional("brakes", 60),
     warranty: optional("warranty", 120),
     videoUrl: optional("videoUrl", 500),
-    price: int("price", 1, 99999999),
+    price: int("price", 1, 999999999),
     priceHidden: input.priceHidden === true,
     colors: [],
     about: optional("about", 2000),

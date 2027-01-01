@@ -23,13 +23,14 @@ export const SOLD_HIDE_DAYS = 14;
 
 export const socials = { instagram: "إنستقرام", snapchat: "سناب شات", tiktok: "تيك توك", x: "إكس" } as const;
 
-/** 05XXXXXXXX أو ‎+966… أو 00966… كلها تصير 9665XXXXXXXX كما يطلب واتساب */
+/** 09XXXXXXXX السوري يصير 9639XXXXXXXX، و05XXXXXXXXX التركي يصير 905XXXXXXXXX، وغيرهما يُكتب مع رمز الدولة */
 export function normalizeWhatsapp(value: string): string | undefined {
   let digits = latinDigits(value).replace(/[^\d]/g, "").replace(/^00/, "");
-  if (/^05\d{8}$/.test(digits)) digits = `966${digits.slice(1)}`;
-  else if (/^5\d{8}$/.test(digits)) digits = `966${digits}`;
-  digits = digits.replace(/^96605/, "9665");
-  if (digits.startsWith("966")) return /^9665\d{8}$/.test(digits) ? digits : undefined;
+  if (/^0?9\d{8}$/.test(digits)) digits = `963${digits.replace(/^0/, "")}`;
+  else if (/^0?5\d{9}$/.test(digits)) digits = `90${digits.replace(/^0/, "")}`;
+  digits = digits.replace(/^(963|90)0/, "$1");
+  if (digits.startsWith("963")) return /^9639\d{8}$/.test(digits) ? digits : undefined;
+  if (digits.startsWith("90")) return /^905\d{9}$/.test(digits) ? digits : undefined;
   return /^[1-9]\d{9,14}$/.test(digits) ? digits : undefined;
 }
 
@@ -49,7 +50,7 @@ export function parseSettings(raw: unknown): Parsed<Settings> {
   };
   const typed = text("whatsapp", 30);
   const whatsapp = typed && normalizeWhatsapp(typed);
-  if (typed && !whatsapp) errors.whatsapp = "الرقم غير صحيح. مثال: 0512345678";
+  if (typed && !whatsapp) errors.whatsapp = "الرقم غير صحيح. مثال: 0991234567";
 
   const faqs: Faq[] = [];
   for (const [i, item] of (Array.isArray(input.faqs) ? input.faqs.slice(0, 30) : []).entries()) {

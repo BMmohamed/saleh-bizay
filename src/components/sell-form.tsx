@@ -108,7 +108,7 @@ function Form() {
           <TextField label="سعة المحرك (سي سي)" numeric {...bind("engineCc")} />
           <TextField label="الممشى (كم)" numeric {...bind("mileageKm")} />
           <TextField label="السنة (اختيارية)" numeric {...bind("year")} />
-          <TextField label="السعر المطلوب (ر.س)" numeric {...bind("askingPrice")} />
+          <TextField label="السعر المطلوب (ل.س)" numeric {...bind("askingPrice")} />
         </div>
         <label className="text-sm font-medium">
           حالة الدراجة
@@ -148,7 +148,7 @@ function Form() {
 
       <Section title="بياناتك">
         <TextField label="الاسم" {...bind("name")} />
-        <TextField label="رقم الجوال (واتساب)" type="tel" ltr placeholder="05XXXXXXXX" {...bind("phone")} />
+        <TextField label="رقم الجوال (واتساب)" type="tel" ltr placeholder="09XXXXXXXX" {...bind("phone")} />
         <div aria-hidden className="absolute -z-10 size-0 overflow-hidden">
           <input name="website" tabIndex={-1} autoComplete="off" value={draft.website} onChange={(e) => setDraft({ ...draft, website: e.target.value })} />
         </div>

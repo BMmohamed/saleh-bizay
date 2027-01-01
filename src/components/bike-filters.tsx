@@ -141,7 +141,7 @@ export function BikeFilters({ facets, children }: { facets: Facets; children: Re
           </Labeled>
           {showPrice && (
             <fieldset className="col-span-2 lg:col-span-1">
-              <legend className="mb-1 text-xs font-medium text-ink-soft">السعر (ر.س)</legend>
+              <legend className="mb-1 text-xs font-medium text-ink-soft">السعر (ل.س)</legend>
               <div className="flex gap-2">
                 <input type="text" inputMode="numeric" name="priceMin" defaultValue={value("priceMin")} aria-label="أقل سعر" placeholder="من" className={field} />
                 <input type="text" inputMode="numeric" name="priceMax" defaultValue={value("priceMax")} aria-label="أعلى سعر" placeholder="إلى" className={field} />

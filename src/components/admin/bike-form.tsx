@@ -106,7 +106,7 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
       </Section>
 
       <Section title="السعر والسنة">
-        <TextField label="السعر (ر.س)" numeric {...bind("price")} />
+        <TextField label="السعر (ل.س)" numeric {...bind("price")} />
         <Toggle label="إظهار السعر للزبائن" hint="إذا أطفأته يظهر «عند التواصل»" checked={!draft.priceHidden} onChange={(v) => set("priceHidden", !v)} />
         <TextField label="السنة (اختيارية)" numeric {...bind("year")} />
         <Toggle label="إظهار السنة" hint={`يراها الزبون: ${draft.condition === "new" ? "جديد" : "مستعمل"}${yearShown}`} checked={draft.showYear} onChange={(v) => set("showYear", v)} />
