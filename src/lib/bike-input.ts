@@ -65,6 +65,16 @@ export function httpsUrl(value: string): string | undefined {
 
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** حتى 12 لونًا بدون تكرار، وكل درجة بصيغة ‎#RRGGBB فقط */
+export function parseColors(raw: unknown): Color[] {
+  const colors: Color[] = [];
+  for (const c of Array.isArray(raw) ? raw.slice(0, 12) : []) {
+    const name = isRecord(c) && typeof c.name === "string" ? c.name.trim().slice(0, 30) : "";
+    if (isRecord(c) && name && typeof c.hex === "string" && /^#[0-9a-f]{6}$/i.test(c.hex) && !colors.some((x) => x.name === name)) colors.push({ name, hex: c.hex });
+  }
+  return colors;
+}
+
 /** التحقق على الخادم من كل ما يصل من النموذج */
 export function parseBike(raw: unknown): Parsed<BikeInput> {
   const input = isRecord(raw) ? raw : {};
@@ -118,12 +128,7 @@ export function parseBike(raw: unknown): Parsed<BikeInput> {
     if (url) data.videoUrl = url;
     else errors.videoUrl = "الرابط غير صحيح";
   }
-  for (const c of Array.isArray(input.colors) ? input.colors.slice(0, 12) : []) {
-    const name = isRecord(c) && typeof c.name === "string" ? c.name.trim().slice(0, 30) : "";
-    if (isRecord(c) && name && typeof c.hex === "string" && /^#[0-9a-f]{6}$/i.test(c.hex) && !data.colors.some((x) => x.name === name)) {
-      data.colors.push({ name, hex: c.hex });
-    }
-  }
+  data.colors = parseColors(input.colors);
   const images = Array.isArray(input.images) ? input.images : [];
   data.images = [...new Set(images.filter((v): v is string => typeof v === "string" && imagePath.test(v)))];
   if (images.length > MAX_IMAGES) errors.images = `الحد الأقصى ${MAX_IMAGES} صورة`;

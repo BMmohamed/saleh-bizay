@@ -3,17 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Check } from "lucide-react";
 import { saveBike } from "@/app/(admin)/admin/actions";
 import { availabilities, type BikeInput, bikeTypes, type Errors, type ExtraKey, extraFields } from "@/lib/bike-input";
 import { specOptions } from "@/lib/specs";
 import { Choice, Section, TextField, Toggle, useUnsavedWarning } from "@/components/fields";
+import { ColorPicker } from "@/components/color-picker";
 import { Photos } from "./photos";
-
-const palette = [
-  ["أسود", "#141414"], ["أبيض", "#F5F5F5"], ["رمادي", "#525252"], ["فضي", "#C0C0C0"], ["أحمر", "#991B1B"], ["أزرق", "#1D4ED8"],
-  ["أخضر", "#166534"], ["أصفر", "#EAB308"], ["برتقالي", "#EA580C"], ["ذهبي", "#D4A13E"], ["برونزي", "#7A5234"],
-].map(([name, hex]) => ({ name, hex }));
 
 const empty: BikeInput = {
   name: "", brand: "", model: "", type: "", condition: "new", year: null, showYear: true, availability: "available", featured: false, published: true,
@@ -39,7 +34,6 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
   const [dirty, setDirty] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, start] = useTransition();
-  const [custom, setCustom] = useState({ name: "", hex: "#800020" });
   useUnsavedWarning(dirty);
 
   function update(change: (d: Draft) => Draft) {
@@ -78,7 +72,6 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
     });
   }
 
-  const colors = [...palette, ...draft.colors.filter((c) => !palette.some((p) => p.name === c.name))];
   const typeOptions = [...new Set([...bikeTypes, ...usedTypes, draft.type].filter(Boolean))];
   const yearShown = draft.year && draft.showYear ? ` ${draft.year}` : "";
 
@@ -114,33 +107,7 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
 
       <Section title="معلومات إضافية" hint="الفارغ منها لا يظهر للزبون.">
         <TextField label="نبذة عن الدراجة" rows={4} {...bind("about")} />
-        <div role="group" aria-label="الألوان">
-          <span className="mb-2 block text-sm font-medium">الألوان</span>
-          <div className="flex flex-wrap gap-2">
-            {colors.map((c) => {
-              const on = draft.colors.some((x) => x.name === c.name);
-              return (
-                <button key={c.name} type="button" aria-pressed={on} onClick={() => set("colors", on ? draft.colors.filter((x) => x.name !== c.name) : [...draft.colors, c])} className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-line px-3 text-sm font-medium aria-pressed:border-bronze aria-pressed:bg-gold/20">
-                  <span aria-hidden className="size-5 rounded-full ring-1 ring-line-strong" style={{ background: c.hex }} />
-                  {c.name}
-                  {on && <Check aria-hidden size={16} />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <input type="color" aria-label="درجة اللون الآخر" value={custom.hex} onChange={(e) => setCustom({ ...custom, hex: e.target.value })} className="h-11 w-14 shrink-0 rounded-sm border border-line-strong bg-card p-1" />
-            <input aria-label="اسم اللون الآخر" placeholder="لون آخر" value={custom.name} maxLength={30} onChange={(e) => setCustom({ ...custom, name: e.target.value })} className="field" />
-            <button
-              type="button"
-              disabled={!custom.name.trim()}
-              onClick={() => { const name = custom.name.trim(); set("colors", [...draft.colors.filter((c) => c.name !== name), { name, hex: custom.hex }]); setCustom({ ...custom, name: "" }); }}
-              className="btn-line shrink-0 disabled:opacity-50"
-            >
-              أضف
-            </button>
-          </div>
-        </div>
+        <ColorPicker value={draft.colors} onChange={(v) => set("colors", v)} />
         <div className="grid grid-cols-2 gap-3">
           <TextField label="الغيارات" options={specOptions.gears} {...bind("gears")} />
           <TextField label="التبريد" options={specOptions.cooling} {...bind("cooling")} />

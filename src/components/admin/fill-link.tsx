@@ -22,7 +22,7 @@ export function FillLink({ initial }: { initial: string | null }) {
   const copy = () => navigator.clipboard.writeText(url).then(() => setNote("نُسخ الرابط."), () => setNote("انسخ الرابط يدويًا."));
   return (
     <div className="mb-4">
-      <Section title="رابط تعبئة المواصفات" hint="أرسله للمختص ليعبّي الماركة والقسم والمحرك وباقي المواصفات بدون تسجيل دخول. كل من معه الرابط يستطيع تعديلها، فأوقفه بعد الانتهاء.">
+      <Section title="رابط تعبئة المواصفات" hint="أرسله للمختص ليعبّي كل معلومات الدراجات عدا السعر والصور بدون تسجيل دخول. كل من معه الرابط يستطيع تعديلها، فأوقفه بعد الانتهاء.">
         {token ? (
           <>
             <input readOnly dir="ltr" aria-label="رابط التعبئة" value={url} onFocus={(e) => e.target.select()} className="field" />

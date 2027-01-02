@@ -6,9 +6,12 @@ import { Check, ChevronDown, Copy } from "lucide-react";
 import { saveBikeSpecs } from "@/app/fill/[token]/actions";
 import { bikeTypes, type Errors } from "@/lib/bike-input";
 import { missingSpecs, type SpecKey, specKeys, specLabels, specOptions, type SpecsBike } from "@/lib/specs";
-import { TextField, useUnsavedWarning } from "./fields";
+import { ColorPicker } from "./color-picker";
+import { Choice, TextField, useUnsavedWarning } from "./fields";
 
-type Draft = Record<SpecKey | "brand" | "type" | "engineCc" | "about", string>;
+const textKeys = [...specKeys, "name", "brand", "model", "type", "year", "engineCc", "mileageKm", "videoUrl", "about"] as const;
+type TextKey = SpecKey | (typeof textKeys)[number];
+type Draft = Record<TextKey, string> & Pick<SpecsBike, "condition" | "colors">;
 
 export function SpecsForm({ token, bikes }: { token: string; bikes: SpecsBike[] }) {
   const [last, setLast] = useState<Draft>();
@@ -42,8 +45,8 @@ type CardProps = { token: string; bike: SpecsBike; brands: string[]; types: stri
 function BikeCard({ token, bike, brands, types, last, onSaved }: CardProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>({
-    ...(Object.fromEntries(specKeys.map((k) => [k, bike[k] ?? ""])) as Record<SpecKey, string>),
-    brand: bike.brand, type: bike.type, engineCc: String(bike.engineCc ?? ""), about: bike.about ?? "",
+    ...(Object.fromEntries(textKeys.map((k) => [k, String(bike[k] ?? "")])) as Record<TextKey, string>),
+    condition: bike.condition, colors: bike.colors,
   });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "dirty" | "saved">("idle");
@@ -56,7 +59,7 @@ function BikeCard({ token, bike, brands, types, last, onSaved }: CardProps) {
     setErrors({});
     setDraft((d) => ({ ...d, ...change }));
   };
-  const bind = (key: keyof Draft) => ({ value: draft[key], onChange: (v: string) => update({ [key]: v }), error: errors[key] });
+  const bind = (key: TextKey) => ({ value: draft[key], onChange: (v: string) => update({ [key]: v }), error: errors[key] });
 
   function save() {
     start(async () => {
@@ -94,16 +97,27 @@ function BikeCard({ token, bike, brands, types, last, onSaved }: CardProps) {
               <Image src={bike.image} alt={bike.name} fill sizes="(min-width: 768px) 736px, 100vw" className="object-contain" />
             </span>
           )}
-          <p className="text-sm text-ink-soft">الموديل: {bike.model} • رقم {bike.id}</p>
+          <p className="text-sm text-ink-soft">رقم الدراجة: {bike.id}</p>
           {last && (
             <button type="button" onClick={() => update(Object.fromEntries(specKeys.map((k) => [k, last[k]])))} className="btn-line self-start">
-              <Copy aria-hidden size={18} />انسخ من آخر دراجة حفظتها
+              <Copy aria-hidden size={18} />انسخ مواصفات آخر دراجة حفظتها
             </button>
           )}
-          <TextField label="ماركة الدراجة" options={brands} {...bind("brand")} />
+          <TextField label="اسم الدراجة" {...bind("name")} />
+          <div className="grid grid-cols-2 gap-3">
+            <TextField label="ماركة الدراجة" options={brands} {...bind("brand")} />
+            <TextField label="الموديل" {...bind("model")} />
+          </div>
+          <Choice label="الحالة" options={{ new: "جديد", used: "مستعمل" }} value={draft.condition} onChange={(condition) => update({ condition })} />
+          <div className="grid grid-cols-2 gap-3">
+            <TextField label="السنة (اختيارية)" numeric {...bind("year")} />
+            <TextField label="الممشى (كم)" numeric hint="اكتب 0 للجديدة" {...bind("mileageKm")} />
+          </div>
+          <ColorPicker value={draft.colors} onChange={(colors) => update({ colors })} />
           <Picker label="قسم الدراجة" options={types} {...bind("type")} />
           <TextField label="سعة المحرك (سي سي)" numeric hint="مكتوبة مبدئيًا، تأكد منها" {...bind("engineCc")} />
           {specKeys.map((key) => <Picker key={key} label={specLabels[key]} options={specOptions[key]} {...bind(key)} />)}
+          <TextField label="رابط فيديو (اختياري)" type="url" ltr placeholder="https://" {...bind("videoUrl")} />
           <TextField label="نبذة عن الدراجة (اختيارية)" rows={3} {...bind("about")} />
           <div>
             <p role="alert" className="mb-2 text-sm font-semibold text-danger empty:hidden">{errors.form ?? (Object.keys(errors).length ? "لم يتم الحفظ. راجع الخانة المعلّمة بالأحمر." : "")}</p>

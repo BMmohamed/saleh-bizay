@@ -6,14 +6,14 @@ import { parseSpecs } from "../src/lib/specs.ts";
 import { getFillToken, listSpecs, saveSpecs, setFillLink } from "../src/lib/specs-db.ts";
 
 after(closeDb);
-const input = { brand: "ماركة جديدة", type: "سكوتر", wheels: "دبل سياخ", meter: "ديجيتال", security: "إنذار", engineCc: "١٢٥", gears: " 5 غيارات ", cooling: "تبريد هوائي", brakes: "فرام عادي", warranty: "بدون ضمان", about: "" };
-const parsed = parseSpecs({ ...input, price: 1, name: "مخترق", published: false });
+const input = { name: "اسم جديد", model: "M1", condition: "used", year: "٢٠٢٥", mileageKm: "1,200", colors: [{ name: "عنابي", hex: "#800020" }, { name: "خطأ", hex: "red;}" }], videoUrl: "youtu.be/abc", brand: "ماركة جديدة", type: "سكوتر", wheels: "دبل سياخ", meter: "ديجيتال", security: "إنذار", engineCc: "١٢٥", gears: " 5 غيارات ", cooling: "تبريد هوائي", brakes: "فرام عادي", warranty: "بدون ضمان", about: "" };
+const parsed = parseSpecs({ ...input, price: 1, images: ["/media/x.webp"], availability: "sold", published: false });
 assert.ok(parsed.ok);
 const specs = parsed.data;
 
 test("التعبئة: تنظيف القيم، ولا تمر خانة خارج المواصفات", () => {
-  assert.deepEqual(specs, { brand: "ماركة جديدة", type: "سكوتر", wheels: "دبل سياخ", meter: "ديجيتال", security: "إنذار", engineCc: 125, gears: "5 غيارات", cooling: "تبريد هوائي", brakes: "فرام عادي", warranty: "بدون ضمان", about: null });
-  for (const bad of [{ engineCc: "" }, { engineCc: "0" }, { engineCc: "abc" }, { brand: " " }, { type: "" }, { gears: "س".repeat(41) }]) assert.ok(!parseSpecs({ ...input, ...bad }).ok);
+  assert.deepEqual(specs, { name: "اسم جديد", model: "M1", condition: "used", year: 2025, mileageKm: 1200, colors: [{ name: "عنابي", hex: "#800020" }], videoUrl: "https://youtu.be/abc", brand: "ماركة جديدة", type: "سكوتر", wheels: "دبل سياخ", meter: "ديجيتال", security: "إنذار", engineCc: 125, gears: "5 غيارات", cooling: "تبريد هوائي", brakes: "فرام عادي", warranty: "بدون ضمان", about: null });
+  for (const bad of [{ engineCc: "" }, { engineCc: "0" }, { engineCc: "abc" }, { brand: " " }, { type: "" }, { name: "" }, { model: "" }, { mileageKm: "" }, { year: "20" }, { videoUrl: "javascript:alert(1)" }, { gears: "س".repeat(41) }]) assert.ok(!parseSpecs({ ...input, ...bad }).ok);
   assert.ok(!parseSpecs(null).ok);
 });
 
@@ -31,7 +31,7 @@ test("الرابط: يعمل برمزه فقط، ويتوقف فورًا، وا�
   assert.equal(await saveSpecs(token, bike.id, specs), true);
   assert.deepEqual(await getAdminBike(bike.id), { ...bike, ...specs });
   const shown = (await queryBike(bike.id))!;
-  assert.deepEqual([shown.brand, shown.type, shown.wheels, shown.meter, shown.security], ["ماركة جديدة", "سكوتر", "دبل سياخ", "ديجيتال", "إنذار"]);
+  assert.deepEqual([shown.name, shown.colors[0].name, shown.year, shown.brand, shown.type, shown.wheels, shown.meter, shown.security], ["اسم جديد", "عنابي", 2025, "ماركة جديدة", "سكوتر", "دبل سياخ", "ديجيتال", "إنذار"]);
   assert.equal((await exportAll()).settings.fill_token, undefined);
 
   await setAvailability(bike.id, "sold");

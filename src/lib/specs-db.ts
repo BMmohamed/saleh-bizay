@@ -23,7 +23,7 @@ export async function listSpecs(token: unknown): Promise<SpecsBike[] | undefined
   const [open] = await sql`select 1 from shop_settings where fill_token = ${token}`;
   if (!open) return undefined;
   const rows = await sql<SpecsBike[]>`
-    select id, name, brand, model, type, images[1] as image, engine_cc as "engineCc", gears, cooling, brakes, wheels, meter, security, warranty, about
+    select id, name, brand, model, type, condition, year, images[1] as image, engine_cc as "engineCc", mileage_km as "mileageKm", colors, video_url as "videoUrl", gears, cooling, brakes, wheels, meter, security, warranty, about
     from bikes where published and availability <> 'sold' order by id`;
   return [...rows];
 }
@@ -31,8 +31,10 @@ export async function listSpecs(token: unknown): Promise<SpecsBike[] | undefined
 /** فحص الرابط والحفظ في أمر واحد، فلا يُحفظ شيء بعد إيقافه */
 export async function saveSpecs(token: unknown, id: unknown, s: Specs): Promise<boolean> {
   if (typeof token !== "string" || !tokenShape.test(token) || !Number.isInteger(id) || (id as number) < 1 || (id as number) >= 2 ** 31) return false;
-  const rows = await client()`
-    update bikes set brand = ${s.brand}, type = ${s.type}, engine_cc = ${s.engineCc}, gears = ${s.gears}, cooling = ${s.cooling}, brakes = ${s.brakes},
+  const sql = client();
+  const rows = await sql`
+    update bikes set name = ${s.name}, brand = ${s.brand}, model = ${s.model}, type = ${s.type}, condition = ${s.condition}, year = ${s.year},
+      mileage_km = ${s.mileageKm}, colors = ${sql.json(s.colors)}, video_url = ${s.videoUrl}, engine_cc = ${s.engineCc}, gears = ${s.gears}, cooling = ${s.cooling}, brakes = ${s.brakes},
       wheels = ${s.wheels}, meter = ${s.meter}, security = ${s.security}, warranty = ${s.warranty}, about = ${s.about}
     where id = ${id as number} and published and availability <> 'sold' and exists (select 1 from shop_settings where fill_token = ${token})
     returning id`;
