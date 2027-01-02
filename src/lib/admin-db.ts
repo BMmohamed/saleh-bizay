@@ -7,13 +7,13 @@ export type AdminBike = BikeInput & { id: number; soldAt: Date | null };
 
 const columns = () => client()`
   id, name, brand, model, type, condition, year, show_year as "showYear", availability, featured, published,
-  engine_cc as "engineCc", mileage_km as "mileageKm", gears, cooling, brakes, warranty, video_url as "videoUrl",
+  engine_cc as "engineCc", mileage_km as "mileageKm", gears, cooling, brakes, warranty, meter, security, wheels, video_url as "videoUrl",
   price, price_hidden as "priceHidden", colors, about, images, extras, sold_at as "soldAt"`;
 
 const toRow = (b: BikeInput) => ({
   name: b.name, brand: b.brand, model: b.model, type: b.type, condition: b.condition, year: b.year, show_year: b.showYear,
   availability: b.availability, featured: b.featured, published: b.published, engine_cc: b.engineCc, mileage_km: b.mileageKm,
-  gears: b.gears, cooling: b.cooling, brakes: b.brakes, warranty: b.warranty, video_url: b.videoUrl, price: b.price,
+  gears: b.gears, cooling: b.cooling, brakes: b.brakes, warranty: b.warranty, meter: b.meter, security: b.security, wheels: b.wheels, video_url: b.videoUrl, price: b.price,
   price_hidden: b.priceHidden, colors: client().json(b.colors), about: b.about, images: b.images, extras: client().json(b.extras),
 });
 

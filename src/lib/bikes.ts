@@ -19,6 +19,9 @@ export type Bike = {
   cooling: string | null;
   brakes: string | null;
   warranty: string | null;
+  meter: string | null;
+  security: string | null;
+  wheels: string | null;
   videoUrl: string | null;
   /** بدون سعر يظهر «عند التواصل» */
   price: number | null;

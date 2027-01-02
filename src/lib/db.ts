@@ -29,7 +29,7 @@ export const closeDb = () => globalDb.sql?.end();
 
 const columns = (sql: postgres.Sql) => sql`
   id, name, brand, model, type, condition, year, availability, featured,
-  engine_cc as "engineCc", mileage_km as "mileageKm", gears, cooling, brakes, warranty,
+  engine_cc as "engineCc", mileage_km as "mileageKm", gears, cooling, brakes, warranty, meter, security, wheels,
   video_url as "videoUrl", price, colors, about, images, extras`;
 
 /** public_bikes فيها المنشورة فقط وبدون أي معلومة مخفية. المباعة تختفي من القوائم بعد 7 أيام (ثم تُحذف)، أو 14 يومًا إذا كان الحذف موقوفًا */

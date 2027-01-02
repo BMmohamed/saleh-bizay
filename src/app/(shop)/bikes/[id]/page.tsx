@@ -47,6 +47,9 @@ export default async function Page({ params }: PageProps<"/bikes/[id]">) {
     ["النوع", bike.type],
     ["نظام التبريد", bike.cooling],
     ["الفرامل", bike.brakes],
+    ["نوع العجلات", bike.wheels],
+    ["نوع العداد", bike.meter],
+    ["نظام الأمان", bike.security],
     ["الضمان", bike.warranty],
     ["رقم الدراجة", bike.id],
   ].filter(([, value]) => value);

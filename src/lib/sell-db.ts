@@ -85,7 +85,7 @@ export async function convertRequest(id: number): Promise<number | undefined> {
         {
           name: `${r.brand} ${r.model}`, brand: r.brand, model: r.model, type: "", condition: "used", year: r.year, showYear: true,
           availability: "available", featured: false, published: false, engineCc: r.engine_cc, mileageKm: r.mileage_km, gears: null,
-          cooling: null, brakes: null, warranty: null, videoUrl: null, price: null, priceHidden: false, colors: [], about: null, images: copies, extras: {},
+          cooling: null, brakes: null, warranty: null, meter: null, security: null, wheels: null, videoUrl: null, price: null, priceHidden: false, colors: [], about: null, images: copies, extras: {},
         },
         sql,
       );

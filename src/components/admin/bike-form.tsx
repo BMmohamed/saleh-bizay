@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { saveBike } from "@/app/(admin)/admin/actions";
-import { availabilities, type BikeInput, type Errors, type ExtraKey, extraFields } from "@/lib/bike-input";
+import { availabilities, type BikeInput, bikeTypes, type Errors, type ExtraKey, extraFields } from "@/lib/bike-input";
+import { specOptions } from "@/lib/specs";
 import { Choice, Section, TextField, Toggle, useUnsavedWarning } from "@/components/fields";
 import { Photos } from "./photos";
 
-const types = ["رياضية", "ستريت", "كروزر", "كلاسيك", "طرق وعرة", "سكوتر", "سياحية"];
 const palette = [
   ["أسود", "#141414"], ["أبيض", "#F5F5F5"], ["رمادي", "#525252"], ["فضي", "#C0C0C0"], ["أحمر", "#991B1B"], ["أزرق", "#1D4ED8"],
   ["أخضر", "#166534"], ["أصفر", "#EAB308"], ["برتقالي", "#EA580C"], ["ذهبي", "#D4A13E"], ["برونزي", "#7A5234"],
@@ -17,11 +17,11 @@ const palette = [
 
 const empty: BikeInput = {
   name: "", brand: "", model: "", type: "", condition: "new", year: null, showYear: true, availability: "available", featured: false, published: true,
-  engineCc: null, mileageKm: null, gears: null, cooling: null, brakes: null, warranty: null, videoUrl: null, price: null, priceHidden: false,
+  engineCc: null, mileageKm: null, gears: null, cooling: null, brakes: null, warranty: null, meter: null, security: null, wheels: null, videoUrl: null, price: null, priceHidden: false,
   colors: [], about: null, images: [], extras: {},
 };
 
-const textKeys = ["name", "brand", "model", "type", "year", "engineCc", "mileageKm", "gears", "cooling", "brakes", "warranty", "videoUrl", "price", "about"] as const;
+const textKeys = ["name", "brand", "model", "type", "year", "engineCc", "mileageKm", "gears", "cooling", "brakes", "warranty", "meter", "security", "wheels", "videoUrl", "price", "about"] as const;
 type Draft = Omit<BikeInput, (typeof textKeys)[number]> & Record<(typeof textKeys)[number], string>;
 
 type Props = { id: number | null; initial?: BikeInput; brands: string[]; types: string[] };
@@ -79,7 +79,7 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
   }
 
   const colors = [...palette, ...draft.colors.filter((c) => !palette.some((p) => p.name === c.name))];
-  const typeOptions = [...new Set([...types, ...usedTypes, draft.type].filter(Boolean))];
+  const typeOptions = [...new Set([...bikeTypes, ...usedTypes, draft.type].filter(Boolean))];
   const yearShown = draft.year && draft.showYear ? ` ${draft.year}` : "";
 
   return (
@@ -142,10 +142,15 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <TextField label="الغيارات" options={["5 غيارات", "6 غيارات", "أوتوماتيك"]} {...bind("gears")} />
-          <TextField label="التبريد" options={["تبريد سائل", "تبريد هوائي", "تبريد زيتي"]} {...bind("cooling")} />
+          <TextField label="الغيارات" options={specOptions.gears} {...bind("gears")} />
+          <TextField label="التبريد" options={specOptions.cooling} {...bind("cooling")} />
         </div>
-        <TextField label="الفرامل" options={["أقراص ABS", "أقراص مزدوجة ABS", "أقراص"]} {...bind("brakes")} />
+        <TextField label="الفرامل" options={specOptions.brakes} {...bind("brakes")} />
+        <div className="grid grid-cols-2 gap-3">
+          <TextField label="نوع العجلات" options={specOptions.wheels} {...bind("wheels")} />
+          <TextField label="نوع العداد" options={specOptions.meter} {...bind("meter")} />
+        </div>
+        <TextField label="نظام الأمان" options={specOptions.security} {...bind("security")} />
         <TextField label="الضمان" placeholder="مثال: سنتان من الوكيل" {...bind("warranty")} />
         <TextField label="رابط فيديو" type="url" ltr placeholder="https://" {...bind("videoUrl")} />
       </Section>

@@ -13,6 +13,8 @@ export const extraFields = {
 export type ExtraKey = keyof typeof extraFields;
 export type Extras = Partial<Record<ExtraKey, { on: boolean; text: string }>>;
 
+export const bikeTypes = ["رياضية", "ستريت", "كروزر", "كلاسيك", "طرق وعرة", "سكوتر", "سياحية"];
+
 export const availabilities = { available: "متاحة", reserved: "محجوزة", sold: "مباعة" } as const;
 export type Availability = keyof typeof availabilities;
 export const isAvailability = (v: unknown): v is Availability => typeof v === "string" && Object.hasOwn(availabilities, v);
@@ -34,6 +36,9 @@ export type BikeInput = {
   cooling: string | null;
   brakes: string | null;
   warranty: string | null;
+  meter: string | null;
+  security: string | null;
+  wheels: string | null;
   videoUrl: string | null;
   price: number | null;
   priceHidden: boolean;
@@ -96,6 +101,9 @@ export function parseBike(raw: unknown): Parsed<BikeInput> {
     cooling: optional("cooling", 40),
     brakes: optional("brakes", 60),
     warranty: optional("warranty", 120),
+    meter: optional("meter", 60),
+    security: optional("security", 60),
+    wheels: optional("wheels", 60),
     videoUrl: optional("videoUrl", 500),
     price: int("price", 1, 999999999),
     priceHidden: input.priceHidden === true,
@@ -148,7 +156,7 @@ export function missingFields(b: BikeInput): string[] {
     [
       ["الماركة", b.brand], ["الموديل", b.model], ["النوع", b.type], ["سعة المحرك", b.engineCc], ["الممشى", b.mileageKm !== null],
       ["الصور", b.images.length], ["السعر", b.price], ["الغيارات", b.gears], ["الألوان", b.colors.length], ["التبريد", b.cooling],
-      ["الفرامل", b.brakes], ["النبذة", b.about], ["الضمان", b.warranty], ["الفيديو", b.videoUrl],
+      ["الفرامل", b.brakes], ["النبذة", b.about], ["الضمان", b.warranty], ["العداد", b.meter], ["نظام الأمان", b.security], ["العجلات", b.wheels], ["الفيديو", b.videoUrl],
     ] as const
   ).filter(([, value]) => !value).map(([label]) => label);
 }

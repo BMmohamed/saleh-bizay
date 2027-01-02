@@ -4,15 +4,17 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { saveBikeSpecs } from "@/app/fill/[token]/actions";
-import type { Errors } from "@/lib/bike-input";
+import { bikeTypes, type Errors } from "@/lib/bike-input";
 import { missingSpecs, type SpecKey, specKeys, specLabels, specOptions, type SpecsBike } from "@/lib/specs";
 import { TextField, useUnsavedWarning } from "./fields";
 
-type Draft = Record<SpecKey | "engineCc" | "about", string>;
+type Draft = Record<SpecKey | "brand" | "type" | "engineCc" | "about", string>;
 
 export function SpecsForm({ token, bikes }: { token: string; bikes: SpecsBike[] }) {
   const [last, setLast] = useState<Draft>();
   const [onlyMissing, setOnlyMissing] = useState(false);
+  const brands = [...new Set(bikes.map((b) => b.brand))].sort();
+  const types = [...new Set([...bikeTypes, ...bikes.map((b) => b.type)])];
   const done = bikes.filter((b) => !missingSpecs(b).length).length;
   return (
     <>
@@ -28,17 +30,20 @@ export function SpecsForm({ token, bikes }: { token: string; bikes: SpecsBike[] 
       <ul className="flex flex-col gap-3">
         {bikes.map((b) => (
           // الإخفاء لا يزيل الدراجة، حتى لا يضيع ما كُتب فيها ولم يُحفظ
-          <li key={b.id} hidden={onlyMissing && !missingSpecs(b).length}><BikeCard token={token} bike={b} last={last} onSaved={setLast} /></li>
+          <li key={b.id} hidden={onlyMissing && !missingSpecs(b).length}><BikeCard token={token} bike={b} brands={brands} types={types} last={last} onSaved={setLast} /></li>
         ))}
       </ul>
     </>
   );
 }
 
-function BikeCard({ token, bike, last, onSaved }: { token: string; bike: SpecsBike; last?: Draft; onSaved: (d: Draft) => void }) {
+type CardProps = { token: string; bike: SpecsBike; brands: string[]; types: string[]; last?: Draft; onSaved: (d: Draft) => void };
+
+function BikeCard({ token, bike, brands, types, last, onSaved }: CardProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>({
-    engineCc: String(bike.engineCc ?? ""), gears: bike.gears ?? "", cooling: bike.cooling ?? "", brakes: bike.brakes ?? "", warranty: bike.warranty ?? "", about: bike.about ?? "",
+    ...(Object.fromEntries(specKeys.map((k) => [k, bike[k] ?? ""])) as Record<SpecKey, string>),
+    brand: bike.brand, type: bike.type, engineCc: String(bike.engineCc ?? ""), about: bike.about ?? "",
   });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "dirty" | "saved">("idle");
@@ -89,23 +94,16 @@ function BikeCard({ token, bike, last, onSaved }: { token: string; bike: SpecsBi
               <Image src={bike.image} alt={bike.name} fill sizes="(min-width: 768px) 736px, 100vw" className="object-contain" />
             </span>
           )}
-          <p className="text-sm text-ink-soft">الماركة: {bike.brand} • الموديل: {bike.model} • رقم {bike.id}</p>
+          <p className="text-sm text-ink-soft">الموديل: {bike.model} • رقم {bike.id}</p>
           {last && (
             <button type="button" onClick={() => update(Object.fromEntries(specKeys.map((k) => [k, last[k]])))} className="btn-line self-start">
               <Copy aria-hidden size={18} />انسخ من آخر دراجة حفظتها
             </button>
           )}
+          <TextField label="ماركة الدراجة" options={brands} {...bind("brand")} />
+          <Picker label="قسم الدراجة" options={types} {...bind("type")} />
           <TextField label="سعة المحرك (سي سي)" numeric hint="مكتوبة مبدئيًا، تأكد منها" {...bind("engineCc")} />
-          {specKeys.map((key) => (
-            <div key={key}>
-              <TextField label={specLabels[key]} placeholder="اختر من تحت أو اكتب" {...bind(key)} />
-              <div role="group" aria-label={`خيارات ${specLabels[key]}`} className="mt-2 flex flex-wrap gap-2">
-                {specOptions[key].map((o) => (
-                  <button key={o} type="button" aria-pressed={draft[key] === o} onClick={() => update({ [key]: draft[key] === o ? "" : o })} className="min-h-11 rounded-sm border border-line-strong px-3 text-sm font-medium aria-pressed:border-obsidian aria-pressed:bg-obsidian aria-pressed:text-white">{o}</button>
-                ))}
-              </div>
-            </div>
-          ))}
+          {specKeys.map((key) => <Picker key={key} label={specLabels[key]} options={specOptions[key]} {...bind(key)} />)}
           <TextField label="نبذة عن الدراجة (اختيارية)" rows={3} {...bind("about")} />
           <div>
             <p role="alert" className="mb-2 text-sm font-semibold text-danger empty:hidden">{errors.form ?? (Object.keys(errors).length ? "لم يتم الحفظ. راجع الخانة المعلّمة بالأحمر." : "")}</p>
@@ -115,5 +113,19 @@ function BikeCard({ token, bike, last, onSaved }: { token: string; bike: SpecsBi
         </form>
       )}
     </section>
+  );
+}
+
+/** خانة كتابة تحتها خيارات جاهزة. الضغط على الخيار المختار يفرّغها */
+function Picker({ label, options, value, onChange, error }: { label: string; options: string[]; value: string; onChange: (v: string) => void; error?: string }) {
+  return (
+    <div>
+      <TextField label={label} placeholder="اختر من تحت أو اكتب" value={value} onChange={onChange} error={error} />
+      <div role="group" aria-label={`خيارات ${label}`} className="mt-2 flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(value === o ? "" : o)} className="min-h-11 rounded-sm border border-line-strong px-3 text-sm font-medium aria-pressed:border-obsidian aria-pressed:bg-obsidian aria-pressed:text-white">{o}</button>
+        ))}
+      </div>
+    </div>
   );
 }
