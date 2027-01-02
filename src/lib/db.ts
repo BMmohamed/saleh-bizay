@@ -45,7 +45,7 @@ export async function queryBikes(scope: BikeScope, f: Filters = { sort: "newest"
     newest: sql`created_at desc`,
     "price-asc": sql`price asc nulls last`,
     "price-desc": sql`price desc nulls last`,
-    "mileage-asc": sql`mileage_km asc`,
+    "mileage-asc": sql`mileage_km asc nulls last`,
   }[f.sort];
 
   return sql<Bike[]>`

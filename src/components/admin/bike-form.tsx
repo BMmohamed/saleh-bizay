@@ -93,7 +93,7 @@ function Form({ id, initial = empty, brands, types: usedTypes }: Props) {
         <TypeField options={typeOptions} {...bind("type")} />
         <div className="grid grid-cols-2 gap-3">
           <TextField label="سعة المحرك (سي سي)" numeric {...bind("engineCc")} />
-          <TextField label="الممشى (كم)" numeric hint="اكتب 0 للجديدة" {...bind("mileageKm")} />
+          <TextField label="الممشى (كم)" numeric hint="0 للجديدة. اتركه فارغًا إذا لا تعرفه" {...bind("mileageKm")} />
         </div>
         <Choice label="التوفر" options={availabilities} value={draft.availability} onChange={(v) => set("availability", v)} />
       </Section>

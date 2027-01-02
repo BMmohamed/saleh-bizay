@@ -111,7 +111,7 @@ function BikeCard({ token, bike, brands, types, last, onSaved }: CardProps) {
           <Choice label="الحالة" options={{ new: "جديد", used: "مستعمل" }} value={draft.condition} onChange={(condition) => update({ condition })} />
           <div className="grid grid-cols-2 gap-3">
             <TextField label="السنة (اختيارية)" numeric {...bind("year")} />
-            <TextField label="الممشى (كم)" numeric hint="اكتب 0 للجديدة" {...bind("mileageKm")} />
+            <TextField label="الممشى (كم)" numeric hint="0 للجديدة. اتركه فارغًا إذا لا تعرفه" {...bind("mileageKm")} />
           </div>
           <ColorPicker value={draft.colors} onChange={(colors) => update({ colors })} />
           <Picker label="قسم الدراجة" options={types} {...bind("type")} />

@@ -22,7 +22,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/bikes/[id]">): Promise<Metadata> {
   const bike = await getBike((await params).id);
   if (!bike) return { title: "الدراجة غير موجودة" };
-  const description = `${bike.name}، ${conditionLabel(bike)}، ${engineLabel(bike)}، ${mileageLabel(bike)}.`;
+  const mileage = mileageLabel(bike);
+  const description = `${bike.name}، ${conditionLabel(bike)}، ${engineLabel(bike)}${mileage ? `، ${mileage}` : ""}.`;
   const [image] = bike.images;
   // واتساب لا يعرض webp دائمًا، فالمشاركة لها نسخة jpg من أول صورة
   const url = image?.startsWith("/media/") ? image.replace("/media/", "/share/").replace(".webp", ".jpg") : "/share.jpg";

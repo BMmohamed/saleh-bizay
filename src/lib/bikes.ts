@@ -14,7 +14,8 @@ export type Bike = {
   availability: "available" | "reserved" | "sold";
   featured: boolean;
   engineCc: number;
-  mileageKm: number;
+  /** الفارغ غير معروف ولا يظهر */
+  mileageKm: number | null;
   gears: string | null;
   cooling: string | null;
   brakes: string | null;
@@ -38,7 +39,7 @@ export const conditionName = (b: Bike) => (b.condition === "new" ? "جديد" : 
 export const conditionLabel = (b: Bike) => (b.year ? `${conditionName(b)} ${b.year}` : conditionName(b));
 export const priceLabel = (b: Bike) => (b.price ? `${number.format(b.price)} ل.س` : "عند التواصل");
 export const engineLabel = (b: Bike) => `${b.engineCc} سي سي`;
-export const mileageLabel = (b: Bike) => `${number.format(b.mileageKm)} كم`;
+export const mileageLabel = (b: Bike) => (b.mileageKm === null ? null : `${number.format(b.mileageKm)} كم`);
 
 /** عدد الدراجات بصيغة عربية صحيحة */
 export const countLabel = (n: number) => (n === 1 ? "دراجة واحدة" : n === 2 ? "دراجتان" : `${n} ${n <= 10 ? "دراجات" : "دراجة"}`);

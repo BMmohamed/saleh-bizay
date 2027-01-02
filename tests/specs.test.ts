@@ -13,7 +13,7 @@ const specs = parsed.data;
 
 test("التعبئة: تنظيف القيم، ولا تمر خانة خارج المواصفات", () => {
   assert.deepEqual(specs, { name: "اسم جديد", model: "M1", condition: "used", year: 2025, mileageKm: 1200, colors: [{ name: "عنابي", hex: "#800020" }], videoUrl: "https://youtu.be/abc", brand: "ماركة جديدة", type: "سكوتر", wheels: "دبل سياخ", meter: "ديجيتال", security: "إنذار", engineCc: 125, gears: "5 غيارات", cooling: "تبريد هوائي", brakes: "فرام عادي", warranty: "بدون ضمان", about: null });
-  for (const bad of [{ engineCc: "" }, { engineCc: "0" }, { engineCc: "abc" }, { brand: " " }, { type: "" }, { name: "" }, { model: "" }, { mileageKm: "" }, { year: "20" }, { videoUrl: "javascript:alert(1)" }, { gears: "س".repeat(41) }]) assert.ok(!parseSpecs({ ...input, ...bad }).ok);
+  for (const bad of [{ engineCc: "" }, { engineCc: "0" }, { engineCc: "abc" }, { brand: " " }, { type: "" }, { name: "" }, { model: "" }, { mileageKm: "abc" }, { year: "20" }, { videoUrl: "javascript:alert(1)" }, { gears: "س".repeat(41) }]) assert.ok(!parseSpecs({ ...input, ...bad }).ok);
   assert.ok(!parseSpecs(null).ok);
 });
 

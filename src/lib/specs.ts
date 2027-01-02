@@ -9,7 +9,7 @@ export const specLabels = {
 export type SpecKey = keyof typeof specLabels;
 export type Specs = Record<SpecKey, string | null> & {
   name: string; brand: string; model: string; type: string; condition: "new" | "used"; year: number | null;
-  engineCc: number; mileageKm: number; colors: Color[]; videoUrl: string | null; about: string | null;
+  engineCc: number; mileageKm: number | null; colors: Color[]; videoUrl: string | null; about: string | null;
 };
 export type SpecsBike = Specs & { id: number; image: string | null };
 export const specKeys = Object.keys(specLabels) as SpecKey[];
@@ -46,7 +46,6 @@ export function parseSpecs(raw: unknown): Parsed<Specs> {
   const engineCc = int("engineCc", 1, 9999);
   if (engineCc === null) errors.engineCc ??= "اكتب سعة المحرك";
   const mileageKm = int("mileageKm", 0, 9999999);
-  if (mileageKm === null) errors.mileageKm ??= "اكتب الممشى، أو 0 للجديدة";
   const video = text("videoUrl", 500);
   const videoUrl = video && (httpsUrl(video) ?? null);
   if (video && !videoUrl) errors.videoUrl ??= "الرابط غير صحيح";
@@ -64,7 +63,7 @@ export function parseSpecs(raw: unknown): Parsed<Specs> {
     condition: input.condition === "used" ? "used" : "new",
     year: int("year", 1900, 2100),
     engineCc: engineCc ?? 0,
-    mileageKm: mileageKm ?? 0,
+    mileageKm,
     colors: parseColors(input.colors),
     videoUrl,
     gears: text("gears", max.gears),

@@ -5,6 +5,7 @@ import sharp from "sharp";
 import * as admin from "../src/lib/admin-db.ts";
 import * as auth from "../src/lib/auth-local.ts";
 import { type BikeInput, missingFields, parseBike } from "../src/lib/bike-input.ts";
+import { mileageLabel } from "../src/lib/bikes.ts";
 import { client, closeDb, queryBike, queryBikes, querySettings } from "../src/lib/db.ts";
 import { normalizeWhatsapp, parseSettings } from "../src/lib/settings.ts";
 import { deleteImages, readImage, saveImage } from "../src/lib/storage.ts";
@@ -34,7 +35,7 @@ test("النموذج: أرقام عربية وتنظيف القيم الغريب
 test("النموذج: المنشورة تحتاج الأساسية، والمسودة تكفيها الاسم", () => {
   const bad = parseBike({ name: "س", published: true });
   assert.ok(!bad.ok);
-  assert.deepEqual(Object.keys(bad.errors).sort(), ["brand", "engineCc", "images", "mileageKm", "model", "type"]);
+  assert.deepEqual(Object.keys(bad.errors).sort(), ["brand", "engineCc", "images", "model", "type"]);
   assert.ok(parseBike({ name: "س", published: false }).ok);
   assert.ok(!parseBike({ published: false }).ok);
   for (const over of [{ price: "abc" }, { year: "20" }, { videoUrl: "javascript:alert(1)" }, { extras: { owners: { on: true, text: " " } } }]) {
@@ -73,6 +74,18 @@ test("المخفي لا يصل للزبون ولا يُكشف بالبحث أو 
 test("المسودة الناقصة تُحفظ، والقاعدة نفسها ترفض نشر الناقصة", async () => {
   const id = await admin.insertBike(parse({ published: false, brand: "", engineCc: "", mileageKm: "", images: [], colors: [], extras: {} }));
   await assert.rejects(client()`update bikes set published = true where id = ${id}`, /bikes_published_complete/);
+  await admin.deleteBike(id);
+});
+
+test("الممشى غير المعروف: تُنشر الدراجة ولا يظهر، والصفر يبقى ظاهرًا، وترتيبها آخر القائمة", async () => {
+  const id = await admin.insertBike(parse({ mileageKm: "" }));
+  const bike = await queryBike(id);
+  assert.ok(bike);
+  assert.equal(mileageLabel(bike), null);
+  assert.equal(mileageLabel({ ...bike, mileageKm: 0 }), "0 كم");
+  assert.ok(missingFields(parse({ mileageKm: "" })).includes("الممشى"));
+  const sorted = (await queryBikes("all", { sort: "mileage-asc" })).filter((b) => b.availability !== "sold");
+  assert.equal(sorted.at(-1)?.id, id);
   await admin.deleteBike(id);
 });
 

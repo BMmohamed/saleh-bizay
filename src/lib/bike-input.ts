@@ -149,7 +149,6 @@ export function parseBike(raw: unknown): Parsed<BikeInput> {
     if (!data.model) errors.model ??= "اكتب الموديل";
     if (!data.type) errors.type ??= "اختر النوع";
     if (data.engineCc === null) errors.engineCc ??= "اكتب سعة المحرك";
-    if (data.mileageKm === null) errors.mileageKm ??= "اكتب الممشى، أو 0 للجديدة";
     if (!data.images.length) errors.images ??= "أضف صورة واحدة على الأقل";
   }
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };

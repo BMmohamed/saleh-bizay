@@ -7,6 +7,7 @@ import { WhatsappLink } from "./whatsapp-link";
 
 export function BikeCard({ bike, sizes }: { bike: Bike; sizes: string }) {
   const sold = bike.availability === "sold";
+  const mileage = mileageLabel(bike);
   return (
     <article className="panel group relative flex h-full flex-col overflow-hidden transition-colors hover:border-bronze">
       <div className="relative aspect-[16/10] overflow-hidden bg-obsidian">
@@ -28,9 +29,9 @@ export function BikeCard({ bike, sizes }: { bike: Bike; sizes: string }) {
         </h3>
         <p className="flex flex-wrap gap-x-1.5 text-xs leading-5 text-ink-soft md:text-sm">
           {bike.availability !== "available" && <span>{conditionLabel(bike)} •</span>}
-          <span>{engineLabel(bike)} •</span>
-          {bike.gears && <span>{bike.gears} •</span>}
-          <span>{mileageLabel(bike)}</span>
+          <span>{engineLabel(bike)}{(bike.gears || mileage) && " •"}</span>
+          {bike.gears && <span>{bike.gears}{mileage && " •"}</span>}
+          {mileage && <span>{mileage}</span>}
         </p>
         <p className="text-xs text-ink-soft md:text-sm">
           السعر: <span className="font-semibold text-ink md:text-base">{priceLabel(bike)}</span>
