@@ -20,7 +20,12 @@ export async function Footer({ nav }: { nav: NavLink[] }) {
           </ul>
         </nav>
       </div>
-      <div className="wrap text-xs"><p className="border-t border-white/10 py-5">© 2026 صالح البزيعي. جميع الحقوق محفوظة.</p></div>
+      <div className="wrap text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-white/10 py-2">
+          <p className="py-3">© 2026 صالح البزيعي. جميع الحقوق محفوظة.</p>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-gold">سياسة الخصوصية</Link>
+        </div>
+      </div>
     </footer>
   );
 }

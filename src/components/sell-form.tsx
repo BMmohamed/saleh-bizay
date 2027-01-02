@@ -157,6 +157,10 @@ function Form() {
       <p role="alert" className="text-sm font-semibold text-danger empty:hidden">
         {errors.form ?? (Object.keys(errors).length ? "راجع الخانات المعلّمة بالأحمر." : "")}
       </p>
+      {/* في تبويب جديد حتى لا تضيع المعلومات المكتوبة */}
+      <p className="text-sm text-ink-soft">
+        نستخدم معلوماتك لتقييم الدراجة والتواصل معك. <a href="/privacy" target="_blank" className="inline-flex min-h-11 items-center text-bronze underline underline-offset-4">سياسة الخصوصية</a>
+      </p>
       <button disabled={busy !== null} className="btn-gold min-h-12 disabled:opacity-60">{busy === "send" ? "جارٍ الإرسال…" : "إرسال الطلب"}</button>
     </form>
   );
